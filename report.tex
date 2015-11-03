@@ -2,11 +2,11 @@
 
 \usepackage{fullpage}
 \usepackage[colorlinks=true]{hyperref}
+\usepackage{amsmath, amssymb}
 \usepackage{xepersian}
 
 \begin{document}
 
-% Title page
 \begin{titlepage}
 \center
 \includegraphics[width=4cm]{img/aut.pdf}\\
@@ -16,7 +16,7 @@
 طرح پیشنهادی برای رساله‌ی دکتری
 \vskip1cm
 \Huge
-\textbf{آموزش عمیق برای نگاشت دنباله به دنباله}
+\textbf{آموزش ساختار عمیق برای\\نگاشت دنباله به دنباله}
 \vskip7cm
 \large
 نویسنده:\\
@@ -35,10 +35,34 @@
 \clearpage
 \newpage
 
+% Make some corrections to the BiDi package commands and environments
 \renewcommand\thesection{\arabic{section}}
 \renewcommand\thesubsection{\thesection.\arabic{subsection}}
 \renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
 \setlength{\baselineskip}{6mm}
+\makeatletter
+\renewenvironment{thebibliography}[1]
+     {\chapter*{\bibname}%
+      \@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}%
+      \@RTLfalse
+      \resetlatinfont
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \endlist}
+\makeatother
 
 \section*{چکیده}
 \input{abstract.tex}
@@ -70,6 +94,6 @@
 \input{timeline.tex}
 
 \bibliographystyle{plain}
-\bibliography{references.bib}
+\bibliography{references}
 
 \end{document}
