@@ -3,7 +3,12 @@
 \usepackage{fullpage}
 \usepackage[colorlinks=true]{hyperref}
 \usepackage{amsmath, amssymb}
+\usepackage{tikz}
 \usepackage{xepersian}
+
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+\usetikzlibrary{shapes.geometric}
 
 \begin{document}
 
@@ -39,8 +44,13 @@
 \renewcommand\thesection{\arabic{section}}
 \renewcommand\thesubsection{\thesection.\arabic{subsection}}
 \renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
+\renewcommand\thefigure{\thesection.\arabic{figure}}
+\renewcommand\theequation{\thesection.\arabic{equation}}
 \setlength{\baselineskip}{6mm}
 \makeatletter
+\@addtoreset{equation}{section}
+\@addtoreset{figure}{section}
+\@addtoreset{table}{section}
 \renewenvironment{thebibliography}[1]
      {\chapter*{\bibname}%
       \@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}%
@@ -64,6 +74,12 @@
       \endlist}
 \makeatother
 
+% Define math operators
+\DeclareMathOperator*{\argmax}{argmax}
+
+% Define other utilities
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+
 \section*{چکیده}
 \input{abstract.tex}
 
@@ -75,25 +91,25 @@
 \clearpage
 \newpage
 
-\section{معرفی موضوع}
+\section{معرفی موضوع}\label{sec:intro}
 \input{introduction.tex}
 \clearpage
 \newpage
 
-\section{پیشینه‌ی تحقیقاتی}
+\section{پیشینه‌ی تحقیقاتی}\label{sec:lit_rev}
 \input{literature_review.tex}
 \clearpage
 \newpage
 
-\section{طرح پیشنهادی}
+\section{طرح پیشنهادی}\label{sec:proposal}
 \input{proposed_research.tex}
 \clearpage
 \newpage
 
-\section{زمان‌بندی پیشنهادی}
+\section{زمان‌بندی پیشنهادی}\label{sec:timeline}
 \input{timeline.tex}
 
-\bibliographystyle{plain}
+\bibliographystyle{plain-year-rev}
 \bibliography{references}
 
 \end{document}
