@@ -4,11 +4,17 @@
 \usepackage[colorlinks=true]{hyperref}
 \usepackage{amsmath, amssymb}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{subfigure}
 \usepackage{xepersian}
 
+\usetikzlibrary{3d}
 \usetikzlibrary{positioning}
 \usetikzlibrary{calc}
 \usetikzlibrary{shapes.geometric}
+\usetikzlibrary{fit}
+
+\pgfplotsset{compat=newest}
 
 \begin{document}
 
@@ -21,7 +27,7 @@
 طرح پیشنهادی برای رساله‌ی دکتری
 \vskip1cm
 \Huge
-\textbf{آموزش ساختار عمیق برای\\نگاشت دنباله به دنباله}
+\textbf{یادگیری نگاشت دنباله به دنباله\\با استفاده از استخراج خودکار ساختار\\و شبکه‌ی عمیق\\}
 \vskip7cm
 \large
 نویسنده:\\
@@ -41,6 +47,7 @@
 \newpage
 
 % Make some corrections to the BiDi package commands and environments
+\renewcommand\emph[1]{\textbf{#1}}
 \renewcommand\thesection{\arabic{section}}
 \renewcommand\thesubsection{\thesection.\arabic{subsection}}
 \renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
@@ -48,6 +55,13 @@
 \renewcommand\theequation{\thesection.\arabic{equation}}
 \setlength{\baselineskip}{6mm}
 \makeatletter
+\tikzset{>=stealth}
+\tikzoption{canvas is xmz plane at y}[]{%
+  \def\tikz@plane@origin{\pgfpointxyz{0}{#1}{0}}%
+  \def\tikz@plane@x{\pgfpointxyz{1}{#1}{0}}%
+  \def\tikz@plane@y{\pgfpointxyz{0}{#1}{-1}}%
+  \tikz@canvas@is@plane
+}
 \@addtoreset{equation}{section}
 \@addtoreset{figure}{section}
 \@addtoreset{table}{section}
@@ -76,6 +90,10 @@
 
 % Define math operators
 \DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator{\LSTM}{LSTM}
+\DeclareMathOperator{\GRU}{GRU}
+\DeclareMathOperator{\Laplace}{\mathbin{\bigtriangleup}}
+\DeclareMathOperator{\diag}{diag}
 
 % Define other utilities
 \newcommand{\code}[1]{\lr{\texttt{#1}}}
