@@ -1,7 +1,8 @@
 \documentclass[a4paper]{report}
 
+\usepackage{etoolbox}
 \usepackage{fullpage}
-\usepackage[colorlinks=true]{hyperref}
+\usepackage{hyperref}
 \usepackage{amsmath, amssymb}
 \usepackage{tikz}
 \usepackage{pgfplots}
@@ -16,35 +17,120 @@
 
 \pgfplotsset{compat=newest}
 
-\begin{document}
+% No need to explicitly use xcolor package, it will be loaded by pgf
+%\usepackage{xcolor}
+\hypersetup{
+	pdftitle={Ph.D. Research Proposal},
+	pdfauthor={Behrooz Vedadian},
+	pdfkeywords={sequence to sequence map,deep learning},
+	pdfsubject={Learning sequence to sequence maps by 
+				automatically identifying sequence structure and deep learning},
+    colorlinks,
+    linkcolor={red!60!black},
+    citecolor={green!50!black},
+    urlcolor={blue!60!black}
+}
 
-\begin{titlepage}
-\center
-\includegraphics[width=4cm]{img/aut.pdf}\\
-دانشگاه صنعتی امیرکبیر\\
-دانشکده‌ی مهندسی کامپیوتر و فناوری اطلاعات
-\vskip1.5cm
-طرح پیشنهادی برای رساله‌ی دکتری
-\vskip1cm
-\Huge
-\textbf{یادگیری نگاشت دنباله به دنباله\\با استفاده از استخراج خودکار ساختار\\و شبکه‌ی عمیق\\}
-\vskip7cm
-\large
-نویسنده:\\
-بهروز ودادیان
-\vskip2cm
-اساتید راهنما:\\
-دکتر محمد رحمتی\\
-دکتر شهرام خدیوی
-\end{titlepage}
+% Define commands for listing of symbols and abbreviations
+\newcount\symbcount
+\symbcount 0\relax
+\def\addsymb#1#2#3#4{
+	\csdef{symb\the\symbcount}{#1}
+	%\csdef{symb@#1}{\hyperref[symb:#1]{#2}}
+	%\csdef{symb@#1}{\hyperlink{symb:#1}{#2}}
+	\csdef{symb@#1}{#2}
+	\csdef{symb@#1@plain}{#2}
+	\csdef{symb@#1@text}{#3}
+	\csdef{symb@#1@desc}{#4}
+	\global\advance\symbcount 1\relax
+}
+\def\symbtext#1{\csname symb@#1@text\endcsname}
+\def\symbdesc#1{\csname symb@#1@desc\endcsname}
+\def\symbplain#1{\csname symb@#1@plain\endcsname}
+\def\symb#1{\csname symb@#1\endcsname}
 
-\clearpage
-\newpage
+\def\listofsymbs{
+	\section*{فهرست نمادها}
+	\begingroup
+	\long\def\addto##1##2{\expandafter\def\expandafter##1\expandafter{##1##2}}
+	\def\ampersand{&}
+	\def\listofsymbscontents{}
+	\loccount\i
+	\i 0\relax
+	\loop\ifnum\i<\symbcount
+		\edef\symbtexti{\symbtext{\csname symb\the\i \endcsname}}
+		\edef\symbdesci{\symbdesc{\csname symb\the\i \endcsname}}
+		\edef\symblabeli{symb:\csname symb\the\i \endcsname}
+		%\edef\tablerow{\symbtexti \noexpand\ampersand \symbdesci \noexpand\label{\symblabeli}}
+		\edef\tablerow{\symbtexti \noexpand\ampersand \noexpand\hypertarget{\symblabeli}{\symbdesci}}
+		\expandafter\addto\expandafter\listofsymbscontents\expandafter{\tablerow \\}
+		\advance\i 1\relax
+	\repeat
+	\begin{tabular}{l r}
+	\listofsymbscontents
+	\end{tabular}
+	\endgroup
+}
 
-\includegraphics[width=15cm]{img/besmellah.jpg}
+\newcount\abbrcount
+\abbrcount 0\relax
+\def\addabbr#1#2#3#4#5#6{
+	\csdef{abbr\the\abbrcount}{#1}
+	%\csdef{abbr@#1}{\hyperref[abbr:#1]{#2}}
+	%\csdef{abbr@#1}{\hyperlink{abbr:#1}{#2}}
+	\csdef{abbr@#1}{#2}
+	\csdef{abbr@#1@text}{#2}
+	%\csdef{abbrpl@#1}{\hyperref[abbr:#1]{#3}}
+	%\csdef{abbrpl@#1}{\hyperlink{abbr:#1}{#3}}
+	\csdef{abbrpl@#1}{#3}
+	\csdef{abbrpl@#1@text}{#3}
+	\csdef{abbr@#1@short}{\lr{#4}}
+	\csdef{abbr@#1@long}{\lr{#5}}
+	\csdef{abbr@#1@desc}{#6}
+	\global\advance\abbrcount 1\relax
+}
+\def\abbr#1{\csname abbr@#1\endcsname}
+\def\abbrpl#1{\csname abbrpl@#1\endcsname}
+\def\abbrshort#1{\csname abbr@#1@short\endcsname}
+\def\abbrlong#1{\csname abbr@#1@long\endcsname}
+\def\abbrtext#1{\csname abbr@#1@text\endcsname}
+\def\abbrpltext#1{\csname abbrpl@#1@text\endcsname}
+\def\abbrdesc#1{\csname abbr@#1@desc\endcsname}
 
-\clearpage
-\newpage
+\def\listofabbrs{
+	\section*{فهرست اختصارات}
+	\begingroup
+	\long\def\addto##1##2{\expandafter\def\expandafter##1\expandafter{##1##2}}
+	\def\ampersand{&}
+	\def\listofabbrscontents{}
+	\loccount\i
+	\i 0\relax
+	\loop\ifnum\i<\abbrcount
+		\edef\abbrtexti{\abbrtext{\csname abbr\the\i \endcsname}}
+		\edef\abbrdesci{\abbrdesc{\csname abbr\the\i \endcsname}}
+		\edef\abbrlabeli{abbr:\csname abbr\the\i \endcsname}
+		%\edef\tablerow{\abbrtexti \noexpand\ampersand \abbrdesci \noexpand\label{\abbrlabeli}}
+		\edef\tablerow{\abbrtexti \noexpand\ampersand \noexpand\hypertarget{\abbrlabeli}{\abbrdesci}}
+		\expandafter\addto\expandafter\listofabbrscontents\expandafter{\tablerow \\}
+		\advance\i 1\relax
+	\repeat
+	\begin{tabular}{l r}
+	\listofabbrscontents
+	\end{tabular}
+	\endgroup
+}
+
+
+% Definition of symbols
+
+\addsymb{odot}{\ensuremath{\odot}}{\ensuremath{x\odot y}}{ضرب هادامارد (عنصر در عنصر) بردار $x$ در بردار $y$}
+\addsymb{star}{\ensuremath{*}}{\ensuremath{x*y}}{ضرب کانولوشن بردارهای $x$ و $y$}
+\addsymb{opow}{\ensuremath{◌^{\bullet ◌}}}{\ensuremath{x^{\bullet\alpha}}}{رساندن هر عنصر بردار $x$ به توان $\alpha$ }
+
+% Definitions of abbreviations
+
+\addabbr{rnn}{شبکه عصبی بازگشتی}{شبکه‌های عصبی بازگشتی}{RNN}{Recurrent Neural Network}{\lr{Recurrent Neural Network}}
+\addabbr{hmm}{مدل مخفی مارکوفی}{مدل‌های مخفی مارکوفی}{HMM}{Hidden Markov Model}{\lr{Hidden Markov Model}}
 
 % Make some corrections to the BiDi package commands and environments
 \renewcommand\emph[1]{\textbf{#1}}
@@ -98,6 +184,36 @@
 % Define other utilities
 \newcommand{\code}[1]{\lr{\texttt{#1}}}
 
+\begin{document}
+
+\begin{titlepage}
+\center
+\includegraphics[width=4cm]{img/aut.pdf}\\
+دانشگاه صنعتی امیرکبیر\\
+دانشکده‌ی مهندسی کامپیوتر و فناوری اطلاعات
+\vskip1.5cm
+طرح پیشنهادی برای رساله‌ی دکتری
+\vskip1cm
+\Huge
+\textbf{یادگیری نگاشت دنباله به دنباله\\با استفاده از استخراج خودکار ساختار\\و شبکه‌ی عمیق\\}
+\vskip7cm
+\large
+نویسنده:\\
+بهروز ودادیان
+\vskip2cm
+اساتید راهنما:\\
+دکتر محمد رحمتی\\
+دکتر شهرام خدیوی
+\end{titlepage}
+\clearpage
+\newpage
+
+\begin{titlepage}
+\includegraphics[width=15cm]{img/besmellah.jpg}
+\end{titlepage}
+\clearpage
+\newpage
+
 \section*{چکیده}
 \input{abstract.tex}
 
@@ -105,6 +221,16 @@
 \newpage
 
 \tableofcontents
+
+\clearpage
+\newpage
+
+\listofsymbs
+
+\clearpage
+\newpage
+
+\listofabbrs
 
 \clearpage
 \newpage
