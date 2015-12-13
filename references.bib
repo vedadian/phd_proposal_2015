@@ -12,24 +12,38 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
-@article{bastien2012theano,
-  author    = {Fr{\'{e}}d{\'{e}}ric Bastien and
+@inproceedings{bergstra2010theano,
+     author = {James Bergstra and
+               Olivier Breuleux and
+               Fr{\'{e}}d{\'{e}}ric  Bastien and
                Pascal Lamblin and
-               Razvan Pascanu and
-               James Bergstra and
-               Ian J. Goodfellow and
-               Arnaud Bergeron and
-               Nicolas Bouchard and
-               David Warde{-}Farley and
+               Razvan Pascanu and 
+               Guillaume Desjardins and
+               Joseph Turian and 
+               David Warde-Farley and
                Yoshua Bengio},
-  title     = {Theano: new features and speed improvements},
-  journal   = {CoRR},
-  volume    = {abs/1211.5590},
-  year      = {2012},
-  url       = {http://arxiv.org/abs/1211.5590},
-  timestamp = {Sat, 01 Dec 2012 00:00:00 +0100},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/abs-1211-5590},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
+      month = jun,
+      title = {Theano: a {CPU} and {GPU} Math Expression Compiler},
+  booktitle = {Proceedings of the Python for Scientific Computing Conference ({SciPy})},
+       year = {2010},
+   location = {Austin, TX},
+       note = {Oral Presentation}
+}
+
+@misc{bastien2012theano,
+  author       = {Fr{\'{e}}d{\'{e}}ric Bastien and
+                  Pascal Lamblin and
+                  Razvan Pascanu and
+                  James Bergstra and
+                  Ian J. Goodfellow and
+                  Arnaud Bergeron and
+                  Nicolas Bouchard and
+                  David Warde{-}Farley and
+                  Yoshua Bengio},
+  title        = {Theano: new features and speed improvements},
+  howpublished = {Deep Learning and Unsupervised Feature Learning NIPS 2012 Workshop},
+  year         = {2012},
+  url          = {http://arxiv.org/abs/1211.5590},
 }
 
 @article{vanderaa2007computation,
@@ -194,13 +208,11 @@
                Benjamin Ricaud and
                Pierre Vandergheynst},
   title     = {Vertex-Frequency Analysis on Graphs},
-  journal   = {CoRR},
-  volume    = {abs/1307.5708},
-  year      = {2013},
+  journal   = {Applied and Computational Harmonic Analysis},
+  publisher = {Elsevier},
+  doi       = {http://dx.doi.org/10.1016/j.acha.2015.02.005},
+  year      = {2015},
   url       = {http://arxiv.org/abs/1307.5708},
-  timestamp = {Thu, 15 Aug 2013 15:30:59 +0200},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/ShumanRV13},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
 @article{hammond2009wavelets,
@@ -208,13 +220,13 @@
                Pierre Vandergheynst and
                R{\'{e}}mi Gribonval},
   title     = {Wavelets on Graphs via Spectral Graph Theory},
-  journal   = {CoRR},
-  volume    = {abs/0912.3848},
-  year      = {2009},
+  journal   = {Applied and Computational Harmonic Analysis},
+  volume    = {30},
+  issue     = {2},
+  year      = {2011},
+  month     = {March},
+  pages     = {129--150},
   url       = {http://arxiv.org/abs/0912.3848},
-  timestamp = {Wed, 10 Oct 2012 21:28:34 +0200},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/abs-0912-3848},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
 @inproceedings{crovella2003graph,
@@ -351,34 +363,29 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
-@article{zhang2015structured,
-  author    = {Wei Zhang and
-               Yang Yu and
-               Bowen Zhou},
-  title     = {Structured Memory for Neural Turing Machines},
-  journal   = {CoRR},
-  volume    = {abs/1510.03931},
-  year      = {2015},
-  url       = {http://arxiv.org/abs/1510.03931},
-  timestamp = {Sun, 01 Nov 2015 17:30:45 +0100},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/ZhangYZ15},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
+@misc{zhang2015structured,
+  author       = {Wei Zhang and
+                  Yang Yu and
+                  Bowen Zhou},
+  title        = {Structured Memory for Neural Turing Machines},
+  howpublished = {Reasoning, Attention, Memory (RAM) NIPS Workshop 2015},
+  year         = {2015},
+  url          = {http://arxiv.org/abs/1510.03931},
 }
 
-@article{chorowski2015attention,
+@inproceedings{chorowski2015attention,
   author    = {Jan Chorowski and
                Dzmitry Bahdanau and
                Dmitriy Serdyuk and
                KyungHyun Cho and
                Yoshua Bengio},
   title     = {Attention-Based Models for Speech Recognition},
-  journal   = {CoRR},
-  volume    = {abs/1506.07503},
+  booktitle = {Advances in Neural Information Processing Systems 28},
+  editor    = {C. Cortes and N.D. Lawrence and D.D. Lee and M. Sugiyama and R. Garnett and R. Garnett},
+  pages     = {577--585},
   year      = {2015},
-  url       = {http://arxiv.org/abs/1506.07503},
-  timestamp = {Wed, 01 Jul 2015 15:10:24 +0200},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/ChorowskiBSCB15},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
+  publisher = {Curran Associates, Inc.},
+  url       = {http://papers.nips.cc/paper/5847-attention-based-models-for-speech-recognition.pdf}
 }
 
 @phdthesis{mikolov2012statistical,
@@ -494,6 +501,19 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/acl/2007,
+  editor    = {John A. Carroll and
+               Antal van den Bosch and
+               Annie Zaenen},
+  title     = {{ACL} 2007, Proceedings of the 45th Annual Meeting of the Association
+               for Computational Linguistics, June 23-30, 2007, Prague, Czech Republic},
+  publisher = {The Association for Computational Linguistics},
+  year      = {2007},
+  timestamp = {Fri, 02 Dec 2011 14:17:37 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/acl/2007},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @article{och2004alignment,
   author    = {Franz Josef Och and
                Hermann Ney},
@@ -545,6 +565,20 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/naacl/2013,
+  editor    = {Lucy Vanderwende and
+               Hal Daum{\'{e}} III and
+               Katrin Kirchhoff},
+  title     = {Human Language Technologies: Conference of the North American Chapter
+               of the Association of Computational Linguistics, Proceedings, June
+               9-14, 2013, Westin Peachtree Plaza Hotel, Atlanta, Georgia, {USA}},
+  publisher = {The Association for Computational Linguistics},
+  year      = {2013},
+  timestamp = {Fri, 21 Feb 2014 14:03:41 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/naacl/2013},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @inproceedings{simion2015strictly,
   author    = {Andrei Simion and
                Michael Collins and
@@ -559,6 +593,24 @@
   url       = {http://aclweb.org/anthology/D/D15/D15-1023.pdf},
   timestamp = {Wed, 14 Oct 2015 09:56:24 +0200},
   biburl    = {http://dblp.uni-trier.de/rec/bib/conf/emnlp/SimionCS15},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/emnlp/2015,
+  editor    = {Llu{\'{\i}}s M{\`{a}}rquez and
+               Chris Callison{-}Burch and
+               Jian Su and
+               Daniele Pighin and
+               Yuval Marton},
+  title     = {Proceedings of the 2015 Conference on Empirical Methods in Natural
+               Language Processing, {EMNLP} 2015, Lisbon, Portugal, September 17-21,
+               2015},
+  publisher = {The Association for Computational Linguistics},
+  year      = {2015},
+  url       = {http://aclweb.org/anthology/D/D15/},
+  isbn      = {978-1-941643-32-7},
+  timestamp = {Wed, 14 Oct 2015 09:19:37 +0200},
+  biburl    = {http://dblp2.uni-trier.de/rec/bib/conf/emnlp/2015},
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
@@ -589,6 +641,23 @@
   doi       = {10.1007/3-540-45751-8_2},
   timestamp = {Mon, 04 Jul 2011 09:36:14 +0200},
   biburl    = {http://dblp.uni-trier.de/rec/bib/conf/ki/ZensON02},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/ki/2002,
+  editor    = {Matthias Jarke and
+               Jana Koehler and
+               Gerhard Lakemeyer},
+  title     = {{KI} 2002: Advances in Artificial Intelligence, 25th Annual German
+               Conference on AI, {KI} 2002, Aachen, Germany, September 16-20, 2002,
+               Proceedings},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2479},
+  publisher = {Springer},
+  year      = {2002},
+  isbn      = {3-540-44185-9},
+  timestamp = {Tue, 03 Sep 2002 10:33:27 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/ki/2002},
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
@@ -641,13 +710,11 @@
   author    = {M. A. Anusuya and
                S. K. Katti},
   title     = {Speech Recognition by Machine, {A} Review},
-  journal   = {CoRR},
-  volume    = {abs/1001.2267},
+  journal   = {International Journal of Computer Science and Information Security},
+  volume    = {6},
+  issue     = {3},
   year      = {2010},
   url       = {http://arxiv.org/abs/1001.2267},
-  timestamp = {Mon, 05 Dec 2011 18:05:29 +0100},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/abs-1001-2267},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
 @article{brown1990statistical,
@@ -690,10 +757,22 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/coling/1988,
+  title     = {Proceedings of the 12th International Conference on Computational
+               Linguistics, {COLING} '88, Budapest, Hungary, August 22-27, 1988},
+  publisher = {John von Neumann Society for Computing Sciences, Budapest},
+  year      = {1988},
+  url       = {http://aclweb.org/anthology/C/C88/},
+  isbn      = {963-8431-56-3},
+  timestamp = {Wed, 06 Mar 2013 17:08:57 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/coling/1988},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @incollection{rabiner1990tutorial,
  author     = {Lawrence R. Rabiner},
- chapter    = {A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition},
- title      = {Readings in Speech Recognition},
+ title      = {A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition},
+ booktitle  = {Readings in Speech Recognition},
  editor     = {Waibel, Alex and Lee, Kai-Fu},
  year       = {1990},
  isbn       = {1-55860-124-4},
@@ -756,6 +835,18 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/cvpr/2015,
+  title     = {{IEEE} Conference on Computer Vision and Pattern Recognition, {CVPR} 2015, 
+               Boston, MA, USA, June 7-12, 2015},
+  publisher = {{IEEE}},
+  year      = {2015},
+  url       = {http://ieeexplore.ieee.org/xpl/mostRecentIssue.jsp?punumber=7293313},
+  isbn      = {978-1-4673-6964-0},
+  timestamp = {Fri, 16 Oct 2015 12:27:56 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/cvpr/2015},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @article{bengio1994learning,
   author    = {Yoshua Bengio and
                Patrice Y. Simard and
@@ -807,19 +898,15 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
-@article{cho2014properties,
+@inproceedings{cho2014properties,
   author    = {KyungHyun Cho and
                Bart van Merrienboer and
                Dzmitry Bahdanau and
                Yoshua Bengio},
   title     = {On the Properties of Neural Machine Translation: Encoder-Decoder Approaches},
-  journal   = {CoRR},
-  volume    = {abs/1409.1259},
+  booktitle = {Eighth Workshop on Syntax, Semantics and Structure in Statistical Translation, {SSST-8}},
   year      = {2014},
   url       = {http://arxiv.org/abs/1409.1259},
-  timestamp = {Wed, 01 Oct 2014 15:00:05 +0200},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/ChoMBB14},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
 @book{bourlard1994connectionist,
@@ -906,14 +993,24 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
-@article{bahdanau2014neural,
+@proceedings{DBLP:conf/acl/2002,
+  title     = {Proceedings of the 40th Annual Meeting of the Association for Computational
+               Linguistics, July 6-12, 2002, Philadelphia, PA, {USA}},
+  publisher = {{ACL}},
+  year      = {2002},
+  url       = {http://aclweb.org/anthology-new/P/P02/},
+  timestamp = {Fri, 02 Dec 2011 14:17:37 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/acl/2002},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@inproceedings{bahdanau2015neural,
   author    = {Dzmitry Bahdanau and
                Kyunghyun Cho and
                Yoshua Bengio},
   title     = {Neural Machine Translation by Jointly Learning to Align and Translate},
-  journal   = {CoRR},
-  volume    = {abs/1409.0473},
-  year      = {2014},
+  booktitle = {Proceedings of International Conference on Learning Representations, {ICLR} 2015, San Diego, CA, {USA.}, May 7--9, 2015},
+  year      = {2015},
   url       = {http://arxiv.org/abs/1409.0473},
   timestamp = {Wed, 01 Oct 2014 15:00:04 +0200},
   biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/BahdanauCB14},
@@ -1054,6 +1151,22 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/nips/2014,
+  editor    = {Zoubin Ghahramani and
+               Max Welling and
+               Corinna Cortes and
+               Neil D. Lawrence and
+               Kilian Q. Weinberger},
+  title     = {Advances in Neural Information Processing Systems 27: Annual Conference
+               on Neural Information Processing Systems 2014, December 8-13 2014,
+               Montreal, Quebec, Canada},
+  year      = {2014},
+  url       = {http://papers.nips.cc/book/advances-in-neural-information-processing-systems-27-2014},
+  timestamp = {Wed, 10 Dec 2014 21:34:12 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/nips/2014},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @inproceedings{kalchbrenner2013recurrent,
   author    = {Nal Kalchbrenner and
                Phil Blunsom},
@@ -1071,6 +1184,19 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
+@proceedings{DBLP:conf/emnlp/2013,
+  title     = {Proceedings of the 2013 Conference on Empirical Methods in Natural
+               Language Processing, {EMNLP} 2013, 18-21 October 2013, Grand Hyatt
+               Seattle, Seattle, Washington, USA, {A} meeting of SIGDAT, a Special
+               Interest Group of the {ACL}},
+  publisher = {{ACL}},
+  year      = {2013},
+  isbn      = {978-1-937284-97-8},
+  timestamp = {Sun, 10 Nov 2013 18:16:04 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/emnlp/2013},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
 @article{kalchbrenner2015grid,
   author    = {Nal Kalchbrenner and
                Ivo Danihelka and
@@ -1085,18 +1211,14 @@
   bibsource = {dblp computer science bibliography, http://dblp.org}
 }
 
-@article{weston2014memory,
+@inproceedings{weston2014memory,
   author    = {Jason Weston and
                Sumit Chopra and
                Antoine Bordes},
   title     = {Memory Networks},
-  journal   = {CoRR},
-  volume    = {abs/1410.3916},
+  booktitle = {Proceedings of International Conference on Learning Representations, {ICLR} 2015, San Diego, CA, {USA.}, May 7--9, 2015},
   year      = {2014},
-  url       = {http://arxiv.org/abs/1410.3916},
-  timestamp = {Sun, 02 Nov 2014 11:25:59 +0100},
-  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/WestonCB14},
-  bibsource = {dblp computer science bibliography, http://dblp.org}
+  url       = {http://arxiv.org/abs/1410.3916}
 }
 
 @article{zaremba2015reinforcement,
@@ -1110,4 +1232,447 @@
   timestamp = {Mon, 01 Jun 2015 14:13:54 +0200},
   biburl    = {http://dblp.uni-trier.de/rec/bib/journals/corr/ZarembaS15},
   bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@misc{yao2015describing,
+  title        = {Describing videos by exploiting temporal structure},
+  author       = {Li Yao and
+                  Atousa Torabi and
+                  Kyunghyun Cho and
+                  Nicolas Ballas and
+                  Christopher Pal and
+                  Hugo Larochelle and
+                  Aaron Courville},
+  howpublished = {International Conference on Computer Vision, {ICCV} 2015},
+  year         = {2015},
+  note         = {to appear}
+}
+
+@misc{bahdanau2015end,
+  title        = {End-to-end attention-based large vocabulary speech recognition},
+  author       = {Dzmitry Bahdanau and
+                  Jan Chorowski and
+                  Dmitriy Serdyuk and
+                  Philemon Brakel and
+                  Yoshua Bengio},
+  howpublished = {Acoustics, Speech and Signal Processing (ICASSP),
+                  2016 IEEE International Conference on},
+  year         = {2016},
+  note         = {to appear}
+}
+
+@incollection{vinyals2015grammar,
+  title     = {Grammar as a Foreign Language},
+  author    = {Oriol Vinyals and
+               {\L}ukasz Kaiser and
+               Terry Koo and
+               Slav Petrov and
+               Ilya Sutskever and
+               Geoffrey Hinton},
+  booktitle = {Advances in Neural Information Processing Systems 28},
+  editor    = {C. Cortes and N.D. Lawrence and D.D. Lee and M. Sugiyama and R. Garnett and R. Garnett},
+  pages     = {2755--2763},
+  year      = {2015},
+  publisher = {Curran Associates, Inc.},
+  url       = {http://papers.nips.cc/paper/5635-grammar-as-a-foreign-language.pdf}
+}
+
+@inproceedings{boulanger2012modeling,
+  author    = {Nicolas Boulanger-Lewandowski and
+               Yoshua Bengio and
+               Pascal Vincent},
+  title     = {Modeling temporal dependencies in high-dimensional sequences: Application to polyphonic 
+               music generation and transcription},
+  booktitle = {Proceedings of International Conference on Machine Learning, {ICML} 2012},
+  year      = {2012},
+}
+
+@inproceedings{boulanger2013highdimensional, 
+  author      = {Nicolas Boulanger-Lewandowski and
+                 Yoshua Bengio and
+                 Pascal Vincent}, 
+  booktitle   = {Acoustics, Speech and Signal Processing (ICASSP),
+                 2013 IEEE International Conference on}, 
+  title       = {High-dimensional sequence transduction}, 
+  year        = {2013}, 
+  pages       = {3178--3182}, 
+  doi         = {10.1109/ICASSP.2013.6638244}, 
+  issn        = {1520-6149}, 
+  month       = {May}
+}
+
+@inproceedings{boulanger2014exploiting,
+  title       = {Exploiting long-term temporal dependencies in NMF 
+                 using recurrent neural networks with application to source separation},
+  author      = {Nicolas Boulanger-Lewandowski and
+                 Gautham J. Mysore and
+                 Matthias Hoffman},
+  booktitle   = {Acoustics, Speech and Signal Processing (ICASSP),
+                 2014 IEEE International Conference on},
+  pages       = {6969--6973},
+  year        = {2014},
+}
+
+@inproceedings{boulanger2012modeling,
+  author    = {Alex Graves},
+  title     = {Sequence transduction with recurrent neural networks},
+  booktitle = {Proceedings of International Conference on Machine Learning, {ICML} 2012},
+  year      = {2012},
+}
+
+@article{graves2009novel,
+  title        = {A novel connectionist system for unconstrained handwriting recognition},
+  author       = {Alex Graves and
+                 Marcus Liwicki and
+                 Santiago Fern{\'a}ndez and
+                 Roman Bertolami and
+                 Horst Bunke and
+                 J{\"u}rgen Schmidhuber},
+  journal      = {Pattern Analysis and Machine Intelligence, IEEE Transactions on},
+  volume       = {31},
+  number       = {5},
+  pages        = {855--868},
+  year         = {2009},
+  publisher    = {IEEE}
+}
+
+@inproceedings{luong2015effective,
+  author    = {Minh-Thang  Luong and
+               Hieu  Pham and
+               Christopher D. Manning},
+  title     = {Effective Approaches to Attention-based Neural Machine Translation},
+  booktitle = {Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing},
+  month     = {September},
+  year      = {2015},
+  address   = {Lisbon, Portugal},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1412--1421},
+  url       = {http://aclweb.org/anthology/D15-1166}
+}
+
+@article{wakuya2001bidirectional,
+  title        = {Bi-directional computing architecture for time series prediction},
+  author       = {Hiroshi Wakuya and
+                  Jacek M. Zurada},
+  journal      = {Neural Networks},
+  volume       = {14},
+  number       = {9},
+  pages        = {1307--1321},
+  year         = {2001},
+  publisher    = {Elsevier}
+}
+
+@article{oprean2015handwritten,
+  title        = {Handwritten word recognition using Web resources and recurrent neural networks},
+  author       = {Cristina Oprean and
+                  Laurence Likforman-Sulem and
+                  Adrian Popescu and
+                  Chafic Mokbel},
+  journal      = {International Journal on Document Analysis and Recognition (IJDAR)},
+  volume       = {18},
+  number       = {4},
+  pages        = {287--301},
+  year         = {2015},
+  publisher    = {Springer}
+}
+
+@article{abandah2014recognizing,
+  title        = {Recognizing handwritten Arabic words using grapheme segmentation and recurrent neural networks},
+  author       = {Gheith A. Abandah and
+                  Fuad T. Jamour and
+                  Esam A. Qaralleh},
+  journal      = {International Journal on Document Analysis and Recognition (IJDAR)},
+  volume       = {17},
+  number       = {3},
+  pages        = {275--291},
+  year         = {2014},
+  publisher    = {Springer}
+}
+
+@ARTICLE{chow1998recurrent, 
+  author          = {Tommy W.S. Chow and
+                     Yong Fang}, 
+  journal         = {Industrial Electronics, IEEE Transactions on}, 
+  title           = {A recurrent neural-network-based real-time learning control strategy 
+                     applying to nonlinear systems with unknown dynamics}, 
+  year            = {1998}, 
+  volume          = {45}, 
+  number          = {1}, 
+  pages           = {151--161}, 
+  doi             = {10.1109/41.661316}, 
+  issn            = {0278-0046}, 
+  month           = {Feb}
+}
+
+@article{donoho2000aide,
+  title={Aide-memoire. high-dimensional data analysis: The curses and blessings of dimensionality},
+  author={Donoho, David L},
+  journal={American Math. Society Lecture-Math Challenges of the 21st Century},
+  year={2000}
+}
+
+@book{damerau1971discrete,
+  author    = {Frederick J. Damerau},
+  title     = {Markov Models and Linguistic Theory: An Experimental Study of a Model for English},
+  publisher = {Mouton De Gruyter, The Hague},
+  year      = {1971},
+}
+
+@article{deng2008hmm,
+  title={HMM word and phrase alignment for statistical machine translation},
+  author={Deng, Yonggang and Byrne, William},
+  journal={Audio, Speech, and Language Processing, IEEE Transactions on},
+  volume={16},
+  number={3},
+  pages={494--507},
+  year={2008},
+  publisher={IEEE}
+}
+
+@article{berger1996maximum,
+  title={A maximum entropy approach to natural language processing},
+  author={Berger, Adam L and Pietra, Vincent J Della and Pietra, Stephen A Della},
+  journal={Computational linguistics},
+  volume={22},
+  number={1},
+  pages={39--71},
+  year={1996},
+  publisher={MIT Press}
+}
+
+@book{jurafsky2000speech,
+ author = {Jurafsky, Daniel and Martin, James H.},
+ title = {Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition},
+ year = {2000},
+ isbn = {0130950696},
+ edition = {1st},
+ publisher = {Prentice Hall PTR},
+ address = {Upper Saddle River, NJ, USA}
+} 
+
+@book{haykin1998neural,
+ author = {Haykin, Simon},
+ title = {Neural Networks: A Comprehensive Foundation},
+ year = {1998},
+ isbn = {0132733501},
+ edition = {2nd},
+ publisher = {Prentice Hall PTR},
+ address = {Upper Saddle River, NJ, USA}
+} 
+
+@book{vapnik1998statistical,
+  author    = {Vladimir Vapnik},
+  title     = {Statistical learning theory},
+  publisher = {Wiley},
+  year      = {1998},
+  isbn      = {978-0-471-03003-4},
+  timestamp = {Thu, 21 Apr 2011 19:59:45 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/books/daglib/0097035},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@book{debnath1990introduction,
+  title={Introduction to Hilbert spaces with applications},
+  author={Debnath, L. and Mikusi{\'n}ski, P.},
+  isbn={9780122084355},
+  lccn={lc89018245},
+  url={https://books.google.com/books?id=ujDvAAAAMAAJ},
+  year={1990},
+  publisher={Academic Press}
+}
+
+@article{parikh2013proximal,
+  title={Proximal algorithms},
+  author={Parikh, Neal and Boyd, Stephen},
+  journal={Foundations and Trends in optimization},
+  volume={1},
+  number={3},
+  pages={123--231},
+  year={2013}
+}
+
+@book{koller2009pgm,
+ author = {Koller, Daphne and Friedman, Nir},
+ title = {Probabilistic Graphical Models: Principles and Techniques - Adaptive Computation and Machine Learning},
+ year = {2009},
+ isbn = {0262013193, 9780262013192},
+ publisher = {The MIT Press},
+}
+
+@book{mitchell1997machinelearning,
+ author = {Mitchell, Thomas M.},
+ title = {Machine Learning},
+ year = {1997},
+ isbn = {0070428077, 9780070428072},
+ edition = {1},
+ publisher = {McGraw-Hill, Inc.},
+ address = {New York, NY, USA},
+}
+
+@book{hastie01statisticallearning,
+  added-at = {2008-05-16T16:17:42.000+0200},
+  address = {New York, NY, USA},
+  author = {Hastie, Trevor and Tibshirani, Robert and Friedman, Jerome},
+  biburl = {http://www.bibsonomy.org/bibtex/2f58afc5c9793fcc8ad8389824e57984c/sb3000},
+  keywords = {ml statistics},
+  publisher = {Springer New York Inc.},
+  series = {Springer Series in Statistics},
+  timestamp = {2008-05-16T16:17:43.000+0200},
+  title = {The Elements of Statistical Learning},
+  year = 2001
+}
+
+@inproceedings{zaslavskiy2009phrase,
+  title={Phrase-based statistical machine translation as a traveling salesman problem},
+  author={Zaslavskiy, Mikhail and Dymetman, Marc and Cancedda, Nicola},
+  booktitle={Proceedings of the Joint Conference of the 47th Annual Meeting of the ACL and the 4th International Joint Conference on Natural Language Processing of the AFNLP: Volume 1-Volume 1},
+  pages={333--341},
+  year={2009},
+  organization={Association for Computational Linguistics}
+}
+
+@incollection{punyakanok2001use,
+  title = {The Use of Classifiers in Sequential Inference},
+  author = {Vasin Punyakanok and Dan Roth},
+  booktitle = {Advances in Neural Information Processing Systems 13},
+  editor = {T.K. Leen and T.G. Dietterich and V. Tresp},
+  pages = {995--1001},
+  year = {2001},
+  publisher = {MIT Press},
+  url = {http://papers.nips.cc/paper/1817-the-use-of-classifiers-in-sequential-inference.pdf}
+}
+
+@misc{colah2014nnmanifold,
+  title = {Neural Networks, Manifolds, and Topology},
+  author = {Christopher Olah},
+  howpublished = {\url{http://colah.github.io/posts/2014-03-NN-Manifolds-Topology/}},
+  year={2004},
+  month={April}
+}
+
+@proceedings{DBLP:conf/acl/2005,
+  editor    = {Kevin Knight and
+               Hwee Tou Ng and
+               Kemal Oflazer},
+  title     = {{ACL} 2005, 43rd Annual Meeting of the Association for Computational
+               Linguistics, Proceedings of the Conference, 25-30 June 2005, University
+               of Michigan, {USA}},
+  publisher = {The Association for Computer Linguistics},
+  year      = {2005},
+  url       = {http://aclweb.org/anthology-new/P/P05/},
+  timestamp = {Fri, 02 Dec 2011 00:00:00 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/acl/2005},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/icassp/2015,
+  title     = {2015 {IEEE} International Conference on Acoustics, Speech and Signal
+               Processing, {ICASSP} 2015, South Brisbane, Queensland, Australia,
+               April 19-24, 2015},
+  publisher = {{IEEE}},
+  year      = {2015},
+  url       = {http://ieeexplore.ieee.org/xpl/mostRecentIssue.jsp?punumber=7158221},
+  isbn      = {978-1-4673-6997-8},
+  timestamp = {Wed, 12 Aug 2015 01:00:00 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/icassp/2015},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/icml/2015,
+  editor    = {Francis R. Bach and
+               David M. Blei},
+  title     = {Proceedings of the 32nd International Conference on Machine Learning,
+               {ICML} 2015, Lille, France, 6-11 July 2015},
+  series    = {{JMLR} Proceedings},
+  volume    = {37},
+  publisher = {JMLR.org},
+  year      = {2015},
+  url       = {http://jmlr.org/proceedings/papers/v37/},
+  timestamp = {Sun, 05 Jul 2015 01:00:00 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/icml/2015},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/infocom/2003,
+  title     = {Proceedings {IEEE} {INFOCOM} 2003, The 22nd Annual Joint Conference
+               of the {IEEE} Computer and Communications Societies, San Franciso,
+               CA, USA, March 30 - April 3, 2003},
+  publisher = {{IEEE}},
+  year      = {2003},
+  url       = {http://ieeexplore.ieee.org/xpl/mostRecentIssue.jsp?punumber=8585},
+  isbn      = {0-7803-7752-4},
+  timestamp = {Mon, 26 Jan 2015 00:00:00 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/infocom/2003},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/ipsn/2006,
+  editor    = {John A. Stankovic and
+               Phillip B. Gibbons and
+               Stephen B. Wicker and
+               Joseph A. Paradiso},
+  title     = {Proceedings of the Fifth International Conference on Information Processing
+               in Sensor Networks, {IPSN} 2006, Nashville, Tennessee, USA, April
+               19-21, 2006},
+  publisher = {{ACM}},
+  year      = {2006},
+  url       = {http://doi.acm.org/10.1145/1127777},
+  doi       = {10.1145/1127777},
+  isbn      = {1-59593-334-4},
+  timestamp = {Fri, 21 Nov 2014 00:00:00 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/ipsn/2006},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/nips/2013,
+  editor    = {Christopher J. C. Burges and
+               L{\'{e}}on Bottou and
+               Zoubin Ghahramani and
+               Kilian Q. Weinberger},
+  title     = {Advances in Neural Information Processing Systems 26: 27th Annual
+               Conference on Neural Information Processing Systems 2013. Proceedings
+               of a meeting held December 5-8, 2013, Lake Tahoe, Nevada, United States},
+  year      = {2013},
+  url       = {http://papers.nips.cc/book/advances-in-neural-information-processing-systems-26-2013},
+  timestamp = {Fri, 31 Jan 2014 00:00:00 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/nips/2013},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/cvpr/2014,
+  title     = {2014 {IEEE} Conference on Computer Vision and Pattern Recognition,
+               {CVPR} 2014, Columbus, OH, USA, June 23-28, 2014},
+  publisher = {{IEEE}},
+  year      = {2014},
+  url       = {http://ieeexplore.ieee.org/xpl/mostRecentIssue.jsp?punumber=6909096},
+  timestamp = {Mon, 06 Oct 2014 14:28:23 +0200},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/cvpr/2014},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@proceedings{DBLP:conf/emnlp/2014,
+  editor    = {Alessandro Moschitti and
+               Bo Pang and
+               Walter Daelemans},
+  title     = {Proceedings of the 2014 Conference on Empirical Methods in Natural
+               Language Processing, {EMNLP} 2014, October 25-29, 2014, Doha, Qatar,
+               {A} meeting of SIGDAT, a Special Interest Group of the {ACL}},
+  publisher = {{ACL}},
+  year      = {2014},
+  isbn      = {978-1-937284-96-1},
+  timestamp = {Sat, 15 Nov 2014 14:12:40 +0100},
+  biburl    = {http://dblp.uni-trier.de/rec/bib/conf/emnlp/2014},
+  bibsource = {dblp computer science bibliography, http://dblp.org}
+}
+
+@InProceedings{luong2015addressing,
+  author    = {Luong, Thang  and  Sutskever, Ilya  and  Le, Quoc  and  Vinyals, Oriol  and  Zaremba, Wojciech},
+  title     = {Addressing the Rare Word Problem in Neural Machine Translation},
+  booktitle = {Proceedings of the 53rd Annual Meeting of the Association for Computational Linguistics and the 7th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+  month     = {July},
+  year      = {2015},
+  address   = {Beijing, China},
+  publisher = {Association for Computational Linguistics},
+  pages     = {11--19},
+  url       = {http://www.aclweb.org/anthology/P15-1002}
 }

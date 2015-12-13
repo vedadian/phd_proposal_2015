@@ -31,6 +31,18 @@
     urlcolor={blue!60!black}
 }
 
+\DefaultMathsDigits
+
+% Define math operators
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator{\LSTM}{LSTM}
+\DeclareMathOperator{\GRU}{GRU}
+\DeclareMathOperator{\Laplace}{\mathbin{\bigtriangleup}}
+\DeclareMathOperator{\diag}{diag}
+
+% Inline tikz pictures in Farsi are tricky
+\newcommand{\ttikz}[2][]{\ensuremath{\mathbin{\mathbin{\tikz[baseline#1]#2}}}}
+
 % Define commands for listing of symbols and abbreviations
 \newcount\symbcount
 \symbcount 0\relax
@@ -58,11 +70,12 @@
 	\loccount\i
 	\i 0\relax
 	\loop\ifnum\i<\symbcount
-		\edef\symbtexti{\symbtext{\csname symb\the\i \endcsname}}
+		\edef\symbtexti{\noexpand\symbtext{\csname symb\the\i \endcsname}}
 		\edef\symbdesci{\symbdesc{\csname symb\the\i \endcsname}}
 		\edef\symblabeli{symb:\csname symb\the\i \endcsname}
-		%\edef\tablerow{\symbtexti \noexpand\ampersand \symbdesci \noexpand\label{\symblabeli}}
-		\edef\tablerow{\symbtexti \noexpand\ampersand \noexpand\hypertarget{\symblabeli}{\symbdesci}}
+		\show\symbtexti
+		%\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \expandafter\noexpand\symbdesci \noexpand\label{\symblabeli}}
+		\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \noexpand\hypertarget{\symblabeli}{\expandafter\noexpand\symbdesci}}
 		\expandafter\addto\expandafter\listofsymbscontents\expandafter{\tablerow \\}
 		\advance\i 1\relax
 	\repeat
@@ -98,7 +111,7 @@
 \def\abbrdesc#1{\csname abbr@#1@desc\endcsname}
 
 \def\listofabbrs{
-	\section*{فهرست اختصارات}
+	\section*{فهرست اختصارات و اسامی}
 	\begingroup
 	\long\def\addto##1##2{\expandafter\def\expandafter##1\expandafter{##1##2}}
 	\def\ampersand{&}
@@ -106,11 +119,11 @@
 	\loccount\i
 	\i 0\relax
 	\loop\ifnum\i<\abbrcount
-		\edef\abbrtexti{\abbrtext{\csname abbr\the\i \endcsname}}
-		\edef\abbrdesci{\abbrdesc{\csname abbr\the\i \endcsname}}
+		\edef\abbrtexti{\noexpand\abbrtext{\csname abbr\the\i \endcsname}}
+		\edef\abbrdesci{\noexpand\abbrdesc{\csname abbr\the\i \endcsname}}
 		\edef\abbrlabeli{abbr:\csname abbr\the\i \endcsname}
 		%\edef\tablerow{\abbrtexti \noexpand\ampersand \abbrdesci \noexpand\label{\abbrlabeli}}
-		\edef\tablerow{\abbrtexti \noexpand\ampersand \noexpand\hypertarget{\abbrlabeli}{\abbrdesci}}
+		\edef\tablerow{\expandafter\noexpand\abbrtexti \noexpand\ampersand \noexpand\hypertarget{\abbrlabeli}{\expandafter\noexpand\abbrdesci}}
 		\expandafter\addto\expandafter\listofabbrscontents\expandafter{\tablerow \\}
 		\advance\i 1\relax
 	\repeat
@@ -120,26 +133,21 @@
 	\endgroup
 }
 
-
 % Definition of symbols
-
-\addsymb{odot}{\ensuremath{\odot}}{\ensuremath{x\odot y}}{ضرب هادامارد (عنصر در عنصر) بردار $x$ در بردار $y$}
-\addsymb{star}{\ensuremath{*}}{\ensuremath{x*y}}{ضرب کانولوشن بردارهای $x$ و $y$}
-\addsymb{opow}{\ensuremath{◌^{\bullet ◌}}}{\ensuremath{x^{\bullet\alpha}}}{رساندن هر عنصر بردار $x$ به توان $\alpha$ }
+\input{symbols.tex}
 
 % Definitions of abbreviations
-
-\addabbr{rnn}{شبکه عصبی بازگشتی}{شبکه‌های عصبی بازگشتی}{RNN}{Recurrent Neural Network}{\lr{Recurrent Neural Network}}
-\addabbr{hmm}{مدل مخفی مارکوفی}{مدل‌های مخفی مارکوفی}{HMM}{Hidden Markov Model}{\lr{Hidden Markov Model}}
+\input{abbrs_names.tex}
 
 % Make some corrections to the BiDi package commands and environments
 \renewcommand\emph[1]{\textbf{#1}}
 \renewcommand\thesection{\arabic{section}}
-\renewcommand\thesubsection{\thesection.\arabic{subsection}}
-\renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
-\renewcommand\thefigure{\thesection.\arabic{figure}}
-\renewcommand\theequation{\thesection.\arabic{equation}}
-\setlength{\baselineskip}{6mm}
+\renewcommand\thesubsection{\thesection$-$\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection$-$\arabic{subsubsection}}
+\renewcommand\thefigure{\thesection$-$\arabic{figure}}
+\renewcommand\theequation{\thesection$-$\arabic{equation}}
+\baselineskip=6mm
+\def\baselinestretch{1.5}
 \makeatletter
 \tikzset{>=stealth}
 \tikzoption{canvas is xmz plane at y}[]{%
@@ -174,12 +182,7 @@
       \endlist}
 \makeatother
 
-% Define math operators
-\DeclareMathOperator*{\argmax}{argmax}
-\DeclareMathOperator{\LSTM}{LSTM}
-\DeclareMathOperator{\GRU}{GRU}
-\DeclareMathOperator{\Laplace}{\mathbin{\bigtriangleup}}
-\DeclareMathOperator{\diag}{diag}
+\def\lrfootnote{\LTRfootnote}
 
 % Define other utilities
 \newcommand{\code}[1]{\lr{\texttt{#1}}}
@@ -196,11 +199,11 @@
 \vskip1cm
 \Huge
 \textbf{یادگیری نگاشت دنباله به دنباله\\با استفاده از استخراج خودکار ساختار\\و شبکه‌ی عمیق\\}
-\vskip7cm
+\vskip4.25cm
 \large
 نویسنده:\\
 بهروز ودادیان
-\vskip2cm
+\vskip1cm
 اساتید راهنما:\\
 دکتر محمد رحمتی\\
 دکتر شهرام خدیوی
