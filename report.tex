@@ -1,6 +1,7 @@
 \documentclass[a4paper]{report}
 
 \usepackage{etoolbox}
+\usepackage[table]{xcolor}
 \usepackage{fullpage}
 \usepackage{hyperref}
 \usepackage{amsmath, amssymb}
@@ -18,8 +19,6 @@
 
 \pgfplotsset{compat=newest}
 
-% No need to explicitly use xcolor package, it will be loaded by pgf
-%\usepackage{xcolor}
 \hypersetup{
 	pdftitle={Ph.D. Research Proposal},
 	pdfauthor={Behrooz Vedadian},
@@ -40,6 +39,8 @@
 \DeclareMathOperator{\GRU}{GRU}
 \DeclareMathOperator{\Laplace}{\mathbin{\bigtriangleup}}
 \DeclareMathOperator{\diag}{diag}
+\let\vec=\relax
+\DeclareMathOperator{\vec}{vec}
 
 % Inline tikz pictures in Farsi are tricky
 \newcommand{\ttikz}[2][]{\ensuremath{\mathbin{\mathbin{\tikz[baseline#1]#2}}}}
@@ -147,6 +148,7 @@
 \renewcommand\thesubsubsection{\thesubsection$-$\arabic{subsubsection}}
 \renewcommand\thefigure{\thesection$-$\arabic{figure}}
 \renewcommand\theequation{\thesection$-$\arabic{equation}}
+\renewcommand\thetable{\thesection$-$\arabic{table}}
 \baselineskip=6mm
 \def\baselinestretch{1.5}
 \makeatletter
@@ -259,5 +261,33 @@
 
 \bibliographystyle{plain-year-rev}
 \bibliography{references}
+
+\clearpage
+\newpage
+
+\begin{latin}
+\section*{Abstract}
+\input{abstract_en.tex}
+
+\begin{titlepage}
+\center
+\includegraphics[width=4cm]{img/aut.pdf}\\
+Amirkabir University of Technology\\
+Computer and IT Department
+\vskip1.5cm
+Ph.D. Thesis Proposal
+\vskip1cm
+\huge
+\textbf{Learning Sequence to Sequence Maps\\by Automatic Identification of Structure\\and Deep Networks\\}
+\vskip4.25cm
+\large
+By:\\
+Behrooz Vedadian
+\vskip1cm
+Supervisors:\\
+Dr.Mohammad Rahmati\\
+Dr.Shahram Khadivi
+\end{titlepage}
+\end{latin}
 
 \end{document}
