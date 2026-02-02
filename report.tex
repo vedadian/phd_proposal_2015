@@ -22,9 +22,7 @@
 \hypersetup{
 	pdftitle={Ph.D. Research Proposal},
 	pdfauthor={Behrooz Vedadian},
-	pdfkeywords={sequence to sequence map,deep learning},
-	pdfsubject={Learning sequence to sequence maps by 
-				automatically identifying sequence structure and deep learning},
+	pdfkeywords={machine translation,deep learning},
     colorlinks,
     linkcolor={red!60!black},
     citecolor={green!50!black},
@@ -75,7 +73,6 @@
 		\edef\symbtexti{\noexpand\symbtext{\csname symb\the\i \endcsname}}
 		\edef\symbdesci{\symbdesc{\csname symb\the\i \endcsname}}
 		\edef\symblabeli{symb:\csname symb\the\i \endcsname}
-		\show\symbtexti
 		%\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \expandafter\noexpand\symbdesci \noexpand\label{\symblabeli}}
 		\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \noexpand\hypertarget{\symblabeli}{\expandafter\noexpand\symbdesci}}
 		\expandafter\addto\expandafter\listofsymbscontents\expandafter{\tablerow \\}
@@ -163,7 +160,7 @@
 \@addtoreset{figure}{section}
 \@addtoreset{table}{section}
 \renewenvironment{thebibliography}[1]
-     {\chapter*{\bibname}%
+     {\section{مراجع}%
       \@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}%
       \@RTLfalse
       \resetlatinfont
@@ -192,6 +189,17 @@
 
 \begin{document}
 
+% This needs to be defined here to override the default labeling mechanism
+% requisit defined by Dr.Safabakhsh
+\makeatletter
+\def\@equation@title{equation}
+\let\@old@label@hook=\label@hook
+\def\label@hook{%
+\ifx\@currenvir\@equation@title\edef\@currentlabel{(\@currentlabel)}\fi%
+\@old@label@hook%
+}
+\makeatother
+
 \begin{titlepage}
 \center
 \includegraphics[width=4cm]{img/aut.pdf}\\
@@ -201,7 +209,7 @@
 طرح پیشنهادی برای رساله‌ی دکتری
 \vskip1cm
 \Huge
-\textbf{یادگیری نگاشت دنباله به دنباله\\با استفاده از استخراج خودکار ساختار\\و شبکه‌ی عمیق\\}
+\textbf{یادگیری نگاشت دنباله به دنباله\\ با بکارگیری ساختار نهفته‌ی ورودی\\در کاربرد ترجمه ماشینی}
 \vskip4.25cm
 \large
 نویسنده:\\
@@ -221,6 +229,7 @@
 \newpage
 
 \section*{چکیده}
+\renewcommand{\thepage}{\texorpdfstring{\harfi{page}}{\arabic{page}}}
 \input{abstract.tex}
 
 \clearpage
@@ -242,6 +251,8 @@
 \newpage
 
 \section{معرفی موضوع}\label{sec:intro}
+\renewcommand{\thepage}{\texorpdfstring{\arabic{page}}{\arabic{page}}}
+\setcounter{page}{1}
 \input{introduction.tex}
 \clearpage
 \newpage
@@ -259,7 +270,13 @@
 \section{زمان‌بندی پیشنهادی}\label{sec:timeline}
 \input{timeline.tex}
 
-\bibliographystyle{plain-year-rev}
+\clearpage
+\newpage
+
+%\bibliographystyle{plain-year-rev}
+%\bibliographystyle{plain}
+%\bibliographystyle{unsrt}
+\bibliographystyle{ieeetr}
 \bibliography{references}
 
 \clearpage
@@ -267,6 +284,7 @@
 
 \begin{latin}
 \section*{Abstract}
+\renewcommand{\thepage}{}
 \input{abstract_en.tex}
 
 \begin{titlepage}
@@ -278,7 +296,7 @@ Computer and IT Department
 Ph.D. Thesis Proposal
 \vskip1cm
 \huge
-\textbf{Learning Sequence to Sequence Maps\\by Automatic Identification of Structure\\and Deep Networks\\}
+\textbf{Learning sequence to sequence mappings by incorporating embedded input structure for machine translation}
 \vskip4.25cm
 \large
 By:\\
