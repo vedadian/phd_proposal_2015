@@ -1,0 +1,186 @@
+Learning machine translation is essentially the task of learning a mapping from the space of word sequences to another space of word sequences. Learning such a mapping is a challenge that appears in many applied problems in artificial intelligence
+\cite{wakuya2001bidirectional,graves2009novel,yao2015describing,bahdanau2015end,vinyals2015grammar,luong2015effective}.
+In each of these problems—regardless of their specific nature—the goal is to identify a functional form whose input is a sequence of arbitrary length and whose output is another sequence, also of arbitrary length.
+Beyond machine translation\cite{bahdanau2015neural}, applications such as speech recognition\cite{bahdanau2015end}, handwriting recognition
+\cite{abandah2014recognizing,oprean2015handwritten},
+dynamic control systems\cite{chow1998recurrent}, automatic image captioning\cite{vinyals2015show}, and multimedia description\cite{yao2015describing} are examples of sequence-to-sequence mapping. In this dissertation proposal, with an emphasis on machine translation, the sequence-to-sequence learning problem is revisited and a model is proposed that can reduce computational cost for both training and inference while improving output quality.
+
+In the remainder of this section, the problem will be formulated precisely, existing challenges will be discussed, and previous approaches will be reviewed. In the next section, a more detailed survey of the related literature will be presented. In the third section, the proposed research plan will be introduced along with motivations, and finally, a preliminary timeline will be provided.
+
+\subsection{Importance of Machine Translation}
+
+Machine translation is one of the long-standing problems that, like many other computational tasks, has undergone remarkable progress in the past two decades due to machine learning techniques\cite{lopez2008machine}. Today, the impact of this progress is visible in many real-world applications. Examples include cross-lingual search—as provided publicly by Google—facilitated document translation and meeting transcription in organizations such as the European Union, and preparation of multilingual product information by companies like eBay\lrfootnote{e-Bay} \cite{brunning2010alignment}. Moreover, with the rapid growth of textual content on the World Wide Web\lrfootnote{World Wide Web}, using human translators for large-scale multilingual translation has become practically infeasible. Consequently, machine translation systems—even in their current imperfect form, such as those publicly available through \url{translate.google.com}—have attracted large numbers of users.
+
+If we view the learning of a machine translation model as learning a sequence-to-sequence mapping, the resulting solutions can be applied to a broad range of AI problems. Many tasks are inherently defined as mappings from one sequence space to another, and in many others, adopting this perspective leads to improved results. Automatic speech recognition and multimedia description are two clear examples that inherently require learning a mapping from one sequence space to another. Even in tasks such as automatic image captioning—where input images may be of fixed size—the image can be considered as a sequence of patches\lrfootnote{Patch} \cite{vinyals2015show,yao2015describing} to be mapped to a sentence. This perspective enables the use of selective attention\lrfootnote{Selective attention} mechanisms—developed in other applications—to automatically focus on different regions of an image and generate appropriate descriptions. This is especially important in image retrieval, where such mechanisms have demonstrated significant impact.
+
+On the other hand, machine translation inherently poses major challenges, one of the most significant being data sparsity despite large amounts of available data. Since sentences are composed of words, each with occurrence probabilities far below 1, the probability of observing specific sequences rapidly approaches zero. This means each particular sentence appears very few times—often only once—in training data. To adequately cover the space of possible usage, vast amounts of training sentences must be collected so that the estimated parameter values achieve reasonable statistical variance and the learned mapping generalizes well while remaining robust to noise.
+
+Although these challenges have long been recognized and various approaches have been proposed\cite{katz1987estimation}, much remains to be explored. With the computational resources now available and the insights gained from working with large-scale data\lrfootnote{Big Data}, new opportunities have emerged for more effective solutions\cite{donoho2000aide}. For example, automatic feature extraction and distributed vector representations\cite{bengio2013representation,mikolov2013distributed,pennington2014glove} have opened new avenues for addressing data sparsity.
+
+\subsection{Structure of the Input Sentence}
+
+Before formally defining the machine translation task and, within it, the sequence-to-sequence mapping, it is useful to clarify what is meant by the structure of a sequence. The structure refers to a weighted graph representing the relationships among the elements of the sequence. In machine translation, this graph indicates which words of the sentence should be considered together in order to obtain a better translation. Elements of the sequence (words) that are more strongly related—i.e., influence each other semantically during translation—are connected by edges with larger weights, while weaker relations correspond to lower weights. Naturally, if no edge exists between two words, they are considered unrelated.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}
+\node[draw,ellipse] (w0) at (0.0:3.5cm) {Saudi Arabia};
+\node[draw,ellipse] (w1) at (45.0:2cm) {wants to};
+\node[draw,ellipse] (w2) at (90.0:2cm) {on};
+\node[draw,ellipse] (w3) at (135.0:2cm) {the crisis};
+\node[draw,ellipse] (w4) at (180.0:2cm) {in Syria};
+\node[draw,ellipse] (w5) at (225.0:2cm) {a negative};
+\node[draw,ellipse] (w6) at (270.0:2cm) {influence};
+\node[draw,ellipse] (w7) at (315.0:2cm) {exert};
+\draw[line width=3pt] (w1) -- (w7);
+\draw[line width=3pt] (w3) -- (w4);
+\end{tikzpicture}
+\caption{Sample structure graph for the sentence “Saudi Arabia wants to exert a negative influence on the Syrian crisis.”}
+\label{fig:sentence_structure_graph_sample}
+\end{figure}
+
+By this definition, structure‑based processing refers to computation that explicitly accounts for the sequence structure; that is, the computation depends on the relationships among input elements and does not rely on fixed positional assumptions. If two inputs have similar values but different structural graphs, they undergo different processing.
+
+We refer to this structure graph as the Relations Graph\lrfootnote{Relations Graph}.
+
+\subsection{Problem Definition}
+
+In machine translation, the goal is to define a mapping from the space of source sentences to the space of target sentences that can be efficiently trained, is robust to noise in training data, and generalizes well to unseen sentences.
+
+Every mapping has three essential components:
+\begin{equation*}
+f:A\rightarrow B
+\end{equation*}
+The first component, $A$, is the domain. Understanding the domain enables effective use of its properties. The second component, $B$, is the codomain; identifying it properly allows errors to be meaningfully defined. The third component, $f$, is the form of the mapping, which must be chosen appropriately for the model to be effective. Mappings can take various forms. For example, a mapping can be directly defined as a subset of $A\times B$, as in $n$‑gram language models\cite{damerau1971discrete}\cite[Chapter~2]{jurafsky2000speech}. Neural networks\cite{sutskever2014sequence}, HMMs\cite{rabiner1990tutorial,deng2008hmm}, logistic regression models\cite{berger1996maximum}\cite[Chapter~6]{jurafsky2000speech}, and other specialized frameworks may also form the basis of such mappings; for instance:
+\[
+\argmax_{y\in B} p\left(h(y)\mid g(x)\right)
+\]
+where $p$ is modeled by a neural network and $g$ and $h$ are representations of elements of $A$ and $B$. Only when the mapping form is fully specified can training or inference be discussed meaningfully.
+
+The domains and codomains of mappings are typically probability spaces\cite{vapnik1998statistical,haykin1998neural}. This means that input elements are not observed uniformly; some occur more frequently than others. Focusing on more relevant data thus improves resource usage. The same applies to the output space. This statistical structure enables the use of decision‑theoretic tools—at least for analysis. This framework, initiated by Wald’s 1939 paper\cite{wald1939contributions}, is now well developed.
+
+In machine translation, identifying suitable probability spaces for inputs and outputs is challenging. Among existing approaches, $n$‑gram and neural network–based models are the most widely used.
+
+If the parameter space is Hilbertian\cite{debnath1990introduction}, optimization becomes far easier due to favorable properties such as norms and neighborhoods. Convex optimization\cite{boyd2004convex} is especially powerful, even for users with limited mathematical background.
+
+However, in machine translation, if the core mapping is modeled non‑parametrically—as was common before deep neural networks—choosing an appropriate Hilbert space is difficult. One possible choice is a Hilbert space of functions $p:\mathbb{N}\rightarrow\mathbb{R}$, but this leads to highly complex derivatives and optimization steps, complicating parameter updates. Such local optimization is central to proximal methods\cite{parikh2013proximal}.
+
+Thus, machine translation faces two key challenges: identifying the appropriate probability spaces for input and output sentences and defining a mapping form that can be trained effectively. Among foundational mapping models, statistical models such as the IBM word‑based translation models and, more recently, RNN‑based models\cite{sutskever2014sequence,bahdanau2015neural,graves2014neural} have been the most influential.
+
+\subsection{Challenges in Machine Translation}
+
+In tasks such as machine translation, where input or output (or both) are sequences, one must simultaneously handle large training datasets and severe data sparsity. Because natural languages have vocabularies on the order of $10^5$, the probability of each individual word is extremely small. As sentence length increases, the probability of observing that sentence in natural language approaches zero. Thus, each training sentence appears only once. Phrases also occur infrequently. Robust models therefore require extremely large corpora to observe enough structural variation. For example, the Persian–English system “Targoman” is trained on a 38‑million‑word corpus with more than 2 million sentence pairs. French–English corpora used in mature systems often exceed 480 million words, corresponding to ~20 million sentences. Even such corpora contain many sentence fragments that occur only once.
+
+Sequences reside in high‑dimensional spaces. Regardless of whether their elements come from finite or infinite sets, sequences can be viewed as functions from the naturals to some value set, and thus their dimensionality is extremely high (or infinite, if sequence length is unbounded). As a result, sequence‑to‑sequence models are intrinsically complex and have many parameters. Phrase‑based translation models—currently the most widely deployed—are non‑parametric, storing translation probabilities directly. For example, the Targoman engine stores more than 380 million phrase pairs.
+
+When the set of possible sequence elements is unbounded—as in natural language—finite training data cannot fully characterize the space, making robust generalization extremely difficult\cite{luong2015addressing}. Therefore, evaluating systems requires multiple test sets, and even then, system performance on unseen data remains uncertain.
+
+These difficulties also complicate the definition of appropriate evaluation metrics. For non‑sequence tasks, output spaces are typically small label sets, and many standard loss functions exist (Euclidean distance, Hamming distance, hinge loss, etc.)\cite{mitchell1997machinelearning,hastie01statisticallearning,koller2009pgm}. In machine translation, however, specialized heuristic metrics have been developed through extensive experimentation and validation against human judgments. The BLEU metric\lrfootnote{BLEU} introduced by Papineni\cite{papineni2002bleu} is the most notable. Although it correlates with human ratings for comparing similar systems, it fails when comparing fundamentally different paradigms (e.g., statistical vs. rule-based systems). Thus, its reliability is limited to comparisons within related system classes.
+
+Given the above considerations, fully solving the general translation problem—without constraints on reordering—is infeasible\cite{knight1999decoding,punyakanok2001use,zaslavskiy2009phrase}. However, real-world language pairs exhibit structural regularities that can be exploited. Human translators often work with sentence fragments rather than whole sentences at once. Fragment reordering across languages is also limited (e.g., for many European languages, reordering is nearly monotonic).
+
+\subsection{Existing Approaches}
+
+Machine translation models have evolved substantially over the past two decades. The earliest successful models were statistical generative models operating at the word level\cite{brown1994mathematics}. These models begin by defining a generative process, then introduce simplifying independence assumptions to yield practical algorithms. If $p(\mathbf{f},\mathbf{e})$ denotes the probability that source sentence $\mathbf{f}$ and target sentence $\mathbf{e}$ are translations of one another, we begin with:
+
+\begin{equation}
+\begin{aligned}
+p(\mathbf{f},\mathbf{e})&=\sum_\mathbf{a} p(\mathbf{f},\mathbf{e},\mathbf{a})\\
+&=\sum_\mathbf{a} p(\mathbf{e})p(\mathbf{f},\mathbf{a}\mid \mathbf{e})\\
+&=\sum_\mathbf{a} p(\mathbf{e})p(\mathbf{a}\mid\mathbf{e})p(\mathbf{f}\mid\mathbf{a},\mathbf{e})\\
+&=\sum_\mathbf{a} p(\mathbf{e})p(\mathbf{a}\mid\mathbf{e})\prod p(f_i\mid f_1^{i-1},\mathbf{a},\mathbf{e})\\
+\end{aligned}
+\end{equation}
+
+In the original IBM models, all alignments between source and target words are assumed equally likely, and each target word aligns to a single source word. These independence assumptions are critical for operational feasibility. Moreover, successful training requires initializing simpler models first (e.g., Model 1), then using their optimized parameters as starting points for more complex models. Without such hierarchical training, convergence leads to poor parameter estimates. Model 1 is convex and has a single optimum (though realizable by many parameter configurations).
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,inner sep=0.2cm]
+\begin{scope}[yshift=3cm,xshift=-6.75cm]
+\node[rectangle] (f1) {This};
+\node[rectangle,right=of f1] (f2) {is};
+\node[rectangle,right=of f2] (f3) {truely};
+\node[rectangle,right=of f3] (f4) {hopeful};
+\end{scope}
+\begin{scope}[yshift=0cm]
+\node[rectangle] (e1) {this};
+\node[rectangle,left=of e1] (e2) {really};
+\node[rectangle,left=of e2] (e3) {encouraging};
+\node[rectangle,left=of e3] (e4) {is};
+\end{scope}
+\draw[->] (e1) edge (f1);
+\draw[->] (e2) edge (f3);
+\draw[->] (e3) edge (f4);
+\draw[->] (e4) edge (f2);
+\end{tikzpicture}
+\caption{IBM Model word alignment}
+\label{fig:ibm_alignment}
+\end{figure}
+
+The second major approach is phrase‑based translation, where translation units are contiguous sentence fragments\cite{zens2002phrase,koehn2003statistical}. These models are typically non‑generative and rely on log‑linear combinations of feature functions. Training is the most crucial component. Best results arise when word alignments from IBM models are used to extract phrase pairs, which are then counted to estimate translation probabilities. Direct parameter estimation is infeasible due to the vast parameter space; heuristic approaches perform better.
+
+Both word‑based and phrase‑based models rely on beam search during decoding.
+
+\begin{figure}[!ht]
+\center
+\includegraphics[scale=1]{img/beam-search.png}
+\caption{Beam search in phrase-based decoding graph}
+\label{fig:beam_search}
+\end{figure}
+
+During decoding, hypotheses are initialized from all source words, then expanded by adding new fragments and scored. After each expansion, pruning retains top hypotheses. This pruning is implemented carefully to preserve alignment diversity.
+
+The third—and the focus of this proposal—includes modern neural approaches such as Bahdanau et al.\cite{bahdanau2015neural}, Sutskever et al.\cite{sutskever2014sequence}, Neural Turing Machines\cite{graves2014neural}, and Memory Networks\cite{weston2014memory}. These either (1) encode the entire input sequence into a fixed-size vector from which the output is generated, or (2) use selective attention mechanisms, generating each output step by attending to relevant parts of the input sequence.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,node distance=7mm,minimum size=5mm,thick]
+\foreach \w [count=\i,evaluate=\i as \p using int(\i-1)] in {This,is,truely,hopeful,<EOS>}
+{
+	\ifnum\i=1\relax
+	\node[rv] (h\i) {$S_\i$};
+	\else
+	\node[rv] (h\i) [right=of h\p] {$S_\i$};
+	\draw[->] (h\p) -- (h\i);
+	\fi
+	\node[draw=none] (v\i) [below=of h\i] {\w};
+	\draw[->] (v\i) -- (h\i);
+}
+\foreach \w [count=\i,evaluate=\i as \p using int(5+\i-1),evaluate=\i as \f using int(5+\i-2)] in {this,really,encouraging,is,<EOS>}
+{
+	\ifnum\i=1\relax
+	\else
+	\node[rv] (h\p) [right=of h\f] {$S_\p$};
+	\draw[->] (h\f) -- (h\p);
+	\fi
+	\node[draw=none] (o\i) [above=of h\p] {\w};
+	\draw[->] (h\p) -- (o\i);
+}
+\end{tikzpicture}
+\caption{Encoding the entire input into a fixed-size representation and generating the output from it}
+\label{fig:seq_2_seq_1}
+\end{figure}
+
+Figure~\ref{fig:seq_2_seq_1} illustrates the Sutskever et al. model. Here, $S_i$ denotes the hidden states of a deep LSTM at each time step, and <EOS> marks the end of sentence. The key limitation is that long sequences cannot be faithfully encoded into fixed-size vectors, causing loss of early information. LSTM units mitigate long‑range dependency issues known in RNNs\cite{bengio1994learning}, and variants such as GRUs\cite{cho2014properties} further enhance performance.
+
+\subsection{Innovations}\label{ssc:innov}
+
+This proposal introduces a new deep learning model that exploits automatically extracted structure from input sequences. The structure is represented as a relations graph between sequence elements. In each layer, the input sequence structure is estimated using a trainable neighborhood criterion, and the output is computed accordingly. This is achieved using concepts from graph signal processing. The expectation is that the number of parameters required for machine translation will be significantly reduced and model capacity improved. Although inspired by RNNs, the proposed models have fundamental differences from standard deep learning architectures.
+
+The key innovations are:
+
+\begin{itemize}
+\item
+\textbf{Adaptive extraction of input sentence (sequence) structure from training data:}\\
+Current deep models rely heavily on compatibility between model architecture and input sequence structure. The proposed models remove much of this dependency by first estimating the structure of each input sequence and then performing computation conditioned on that structure. Since real sentences—even within a single language—do not share a uniform structure, assuming fixed structure harms performance. Automatically adapting to each input sequence addresses this issue.
+
+\item
+\textbf{A new deep learning architecture that leverages input structure:}\\
+Existing deep learning models do not effectively utilize input structural information. The proposed models incorporate automatically extracted sequence structures using graph signal processing. Graph low‑pass filtering enables each element’s distributed vector representation (DVR) to incorporate information from related neighboring elements. This prevents translating words in isolation.
+
+Input sentences contain short‑, medium‑, and long‑range dependencies simultaneously, which challenge many existing models. The proposed work mitigates this.
+
+\end{itemize}
+
+As stated at the beginning of this chapter, Section~\ref{sec:lit_rev} presents a historical review of related work, Section~\ref{sec:proposal} provides detailed descriptions of the proposed models, and Section~\ref{sec:timeline} presents the proposed timeline.

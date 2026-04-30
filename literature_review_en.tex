@@ -1,0 +1,591 @@
+The first operational models for translation, designed based on machine learning, were developed in the 1980s by Brown and his colleagues at IBM Laboratories\cite{brown1988statistical,brown1990statistical,brown1994mathematics}. These models, which were constructed by considering the probabilistic translation model and by making strong independence assumptions among the parameters, represent the initial step on the path toward learning machine translation models. Since the units of interest in these models were the words in the source and target sentences, they suffered from many shortcomings during translation. Research on statistical machine translation continued throughout the 1990s alongside work on other methods\cite{koehn2010statistical}. In the continuation of work on statistical machine translation, greater attention was paid to the translation process, and better use was made of available human knowledge. Accordingly, a number of studies were carried out by Och and others\cite{och1998improving,och1999improved,och2000improved}. In these works, Och and others attempted both to use automatic word class clustering to improve translation and to predict a better alignment structure in translation models. After the beginning of the twentieth century, and especially in its early years, statistical machine translation gained greater popularity\cite{koehn2010statistical}, one reason for which was the increase in available computing power and the research budgets approved by institutions such as \lr{DARPA}.
+
+One of the important events that occurred at the beginning of the twentieth century for machine translation was the use of the "maximum entropy"\cite{berger1996maximum} approach to train translation models\cite{och2002discriminative}. In the "maximum entropy" approach, as in a "Markov random field"\cite{koller2009pgm,kindermann1980markov}, a number of feature functions are considered that correlate appropriately with the desired output, and then these feature functions are combined in a logistic (log-linear\lrfootnote{log-linear}) framework. The weights of the linear combination are optimized during training with respect to the training data. In addition, a prior probability distribution is assumed for these weights, penalizing excessive growth so that the model does not overfit on the training data. Using this framework makes it possible to exploit all available information for improving the model. For example, the early translation models introduced by Brown and his colleagues use only the translation model in the direction of the desired translation, whereas with the new approach, the estimated conditional distributions for both translation directions can be used within a single model.
+
+In the continuation of efforts to improve translation systems, after Marcu's proposal\cite{marcu2001towards} for jointly considering the translation memory (text chunks consisting of several consecutive words and their corresponding translations) and statistical machine translation, phrase-based models\cite{zens2002phrase,koehn2003statistical} and alignment templates\cite{och2004alignment} were introduced. In phrase-based methods, when translating a sentence, instead of considering individual words, phrase segments (consecutive word sequences from the sentence) are considered for translation. In this way, local word reorderings during translation are modeled without requiring any special effort during the translation process. Of course, this means that the sentence must be segmented properly into contiguous chunks. To make the method operational, it is assumed that all segmentations of the sentence are equally likely, and therefore all segmentations are considered equally probable. In phrase-based methods, the adopted approach is "maximum entropy," and therefore several feature functions are considered simultaneously with a specific weighted combination.
+
+For alignment templates, the approach is different: it is assumed that word reordering during translation can be viewed hierarchically, and that local word reorderings can be modeled by considering automatic word clustering. Therefore, before training the model, the words are automatically clustered and each cluster is treated as a class, and local reorderings are modeled conditionally on the word classes present.
+
+Although phrase-based models are, in a sense, simple models, learning their parameters is extremely difficult. This is because the number of words in a text corpus is usually on the order of $10^5$, meaning that the pairwise and triple combinations of these words yield an enormous number of possibilities; even if we only consider pairwise and triple combinations of the words in the available text corpus. This makes it practically impossible to determine the translation probability of phrases for a language pair and store it in memory (a memory space on the order of $10^{18}$ floating-point numbers). For this reason, training such models inevitably requires approximation and ignoring many translation combinations. Experience has shown that using \lr{IBM} models to obtain alignments between source and target sentences and then using this information to extract aligned phrases works better than directly modeling phrases and applying approximation to generative models defined over phrases themselves\cite{denero2006generative}. This is why most proposed methods for training translation and alignment models use initial alignment information extracted using \lr{IBM} models\cite{tillmann2003projection,zhang2003integrated,zhao2003word,zhang2005competitive,wuebker2010training}.
+
+For this reason, even until recently there has been work on improving \lr{IBM} models. The latest papers on these models are the works of Simion and Dyer, who address the execution speed of \lr{IBM} Model 2 and the convexity of the objective function of \lr{IBM} Models 1 and 2\cite{simion2013convex,dyer2013simple,simion2015strictly}.
+
+Alongside phrase-based methods, hierarchical translation methods also exist. The first hierarchical model, proposed by Chiang\cite{chiang2005hierarchical}, takes a new view of phrases and allows text phrases to appear in multiple disjoint segments within the text. In order for the model to be trainable, a very simple synchronous grammar is assumed, such that during translation the parse tree of the sentence is effectively constructed by considering the source-side structure, while the target-side structure is estimated simultaneously. This model is also designed within the "maximum entropy" framework and by introducing suitable feature functions.
+
+One of the important components of a translation model is the natural language model. The earliest natural language models were based on the Markov assumption for the process of generating a natural-language sentence. One problem with this viewpoint is the handling of unknown words; to address this, various smoothing methods were developed\cite{kneser1995improved,chen1999empirical}—that is, part of the possible probabilities for words is intentionally ignored in the calculations and used to allocate probability mass to unseen words. One of the earliest efforts in this direction was Katz's work\cite{katz1987estimation}, carried out to improve speech recognition output. The first practical-scale work on natural language modeling with neural networks was that of Bengio and his colleagues\cite{bengio2003neural}. During this work, a valuable product was obtained: distributed representations for words. This made it possible for the space of possible sentence elements to have a Hilbertian vector space instead of a symbolic one. Subsequent work in this area led to better distributed representations of words. Among these works is Mikolov's paper\cite{mikolov2013distributed}, for which the open-source tool \code{word2vec} was also released. Of course, before releasing this tool and the distributed representation, Mikolov had already proposed a neural language model in which \abbr{rnn} units were used instead of a multilayer perceptron\cite{mikolov2012statistical}, and the \code{word2vec} paper is in fact a continuation of that \abbr{rnn} model, optimized for generating distributed representations. Pennington's paper\cite{pennington2014glove} is also in the same direction, for which the open-source \code{glove} tool was released. Matrix factorization methods have also been used for this purpose, one example being Dhillon's paper\cite{dhillon2015eigenwords}.
+
+After the resurgence of deep learning with Hinton's paper\cite{hinton2007learning}, considerable interest in applying deep learning arose among researchers, both in speech recognition and in machine translation. The earliest uses of deep neural networks in translation involved using deep-learning-based natural language models within machine translation algorithms. However, due to the high computational cost of deep models, in many early works the $n$-best output list of a prior system was reranked using a deep language model, and the best result among them was selected.
+
+In the last few years, deep neural models that perform translation directly have been proposed \cite{kalchbrenner2013recurrent,sutskever2014sequence,bahdanau2015neural,graves2014neural,weston2014memory,meng2015neural}. The first step in this direction was taken by Kalchbrenner and Blunsom\cite{kalchbrenner2013recurrent}, in which a fixed-dimensional distributed representation of the input sentence was constructed for translation, and then the output sentence was generated based on this distributed representation. To construct a suitable representation, this work used a specific heuristic procedure. Continuing along the same path, Sutskever's work used an \abbr{rnn} with \lr{LSTM} memory units to produce a fixed-dimensional distributed representation and then used the same type of \abbr{rnn} to generate the output sentence\cite{sutskever2014sequence}. Another path inspired by these methods was the use of selective attention. In Bahdanau's work\cite{bahdanau2015neural}, instead of generating a summary-like fixed-dimensional distributed representation, a distributed representation was built for each word in the input sentence, which was a combination of all words in the sentence with emphasis on that specific word. Then a multilayer perceptron neural network was used to compute attention coefficients, based on which a combination of the intermediate representations obtained for the elements was formed and ultimately one element of the output sequence was produced.
+
+Following the ideas above and their relative success in performing mapping operations with minimal human intervention, other works were also carried out, among which one can mention Vinyals' work\cite{vinyals2015show}, which was conducted on automatic image captioning; likewise, Chorowski's work\cite{chorowski2015attention}, which was carried out in connection with speech recognition. Cho's work\cite{cho2015describing} on describing multimedia content is also based on the same idea. One may also add \cite{zaremba2015reinforcement,zhang2015structured,kalchbrenner2015grid,gregor2015draw,kato2014image,mittelman2015timeseris}. Although these papers appear to have been presented for different applications, they share many common aspects. For example, Bengio—who is well known in the field of deep learning and has done excellent work on language modeling and machine translation—in his talk\footnote{2015} this year at the \lr{ACL} conference outlined part of the future of machine translation in the use of memory in neural networks.
+
+One of the reasons why the use of \abbrpl{rnn} for this purpose was not feasible until recently was the short-term memory problem of \abbrpl{rnn}. This issue, which both created difficulties in training this type of network\cite{bengio1994learning} and caused problems for modeling long-distance dependencies, led to \abbrshort{lstm} being proposed as a replacement for \abbr{rnn} units\cite{hochreiter1997long}, and the success of this model in addressing these issues led to lighter models with the same property, such as \lr{GRU}\cite{cho2014properties}, being proposed. Of course, there is a non-negligible gap between the introduction of \abbrshort{lstm} and the time when these units could be used for large-scale problems, perhaps because suitable hardware infrastructure for heavy processing was not available until recent years. Today, these types of units are present in most models that use \abbr{rnn}.
+
+However, an important part of the idea proposed in the present thesis is based on the new research area of graph signal processing. Therefore, a brief review of the work done in this area also seems necessary. Graph spectral theory was introduced in the 1950s and 1960s\cite{cvetkovic1997eigenspaces}. This research area is defined around graphs and their properties by considering the eigenvalue and eigenvector decompositions of their algebraic matrices, such as the adjacency, Laplacian, and incidence matrices. However, the idea of defining functions on graphs, which appears in more recent works\cite{crovella2003graph,wang2006random,pesenson2008sampling}, is not examined directly within this research area.
+
+After defining signals on graphs, which arose from the nature of the problems researchers were dealing with, scattered work was carried out to analyze these signals. For example, as the title of Crovella's paper\cite{crovella2003graph} indicates, the idea of defining a multiresolution\lrfootnote{\lr{Multiresolution}} decomposition for signals defined on graphs dates back to the year the paper was published, namely 2003. More recently, through a systematic connection between graph spectral theory and harmonic analysis of signals, good efforts have been made to unify these methods and generalize classical signal processing to functions defined on graphs\cite{grady2010discrete,shuman2013emerging}. Although this activity originally began for use in applications such as sensor networks, traffic, or social networks, which inherently involve graphs, its applications have not remained limited there, and positive effects of using these methods have also been observed in areas such as image processing, where classical signals are involved\cite{shuman2013emerging,hammond2009wavelets}. An important effect of using these methods on classical signal processing such as images is the preservation of the signal's original structure. This is because, after constructing a suitable graph from the signal, the graph structure is preserved during filtering operations. For example, when removing noise using low-pass filters, the edges of the image are less affected, while in other regions the effect of denoising is clearly visible. In recent years, research on signal processing defined on graphs has accelerated, and recent works include \cite{wang2015local,shuman2013vertex,pang2015optimal,kheradmand2015nonlinear}. Mohammad Haque's work\cite{haque2015symmetric}, although not directly related to the development of this theory, uses graph signal processing techniques for image denoising.
+
+However, to use graph signal processing techniques for classical signals, we need to define an appropriate graph structure for the signal. Various ways have been proposed for constructing graphs from time series and classical signals. Some of these methods are given in \cite[Chapter~4]{grady2010discrete}. This is one of the challenges on the list for developing this research area. Accordingly, good work is also being done in this area. Among these are \cite{hamon2015from,dong2015laplacian,mei2015signal}.
+
+After this historical introduction, we turn to word vector representations, and in the rest of this chapter the three important papers—which inspired the present thesis proposal—will be discussed in detail, and the details of their models and operational issues will be examined. These three papers are Sutskever's paper\cite{sutskever2014sequence}, Bahdanau's paper\cite{bahdanau2015neural}, and Graves' paper\cite{graves2014neural}. Finally, we review the new research area of graph signal processing. To study the mentioned papers, and since the first two papers use memory units of the \abbrshort{lstm} type, we begin with an introduction to \abbrshort{lstm}.
+
+\clearpage
+\newpage
+
+\subsection{Persian Machine Translation Research in Iran}
+Research conducted in Iran on machine translation has mainly taken a pragmatic approach and has addressed the challenges related to machine translation to and from Persian. In most cases, the work has involved modifying well-known models and effectively combining existing methods.
+
+If we want to make a broad classification of these approaches, we can divide them into three categories. One category consists of approaches based on combining rule-based and statistical methods for translation. In these works, various grammatical models are used on the source language, the target language, or both, and are applied to different tasks, especially correcting word order in the translation output—or so-called "reordering." In the second category of methods, the output of the translation system is received as an $n$-best translation list and this output is reranked. In another category, other natural language processing tools, such as "word sense disambiguation," are used to improve translation output.
+
+For example,
+\cite{farzi2013novel,farzi2015syntactically,noormohammadi2013improving}
+have attempted to improve translation results by proposing a better model for word "reordering" in statistical machine translation.
+And in \cite{bakhshaei2010farsi}, an interlingua technique was used to develop a machine translator from Persian to German.
+Other cases, such as the use of active learning\cite{bakhshaei2012pool}, suitable grammars for Persian translation\cite{faili2004using,feili2004application,salami2016phrase}, and reranking of the $n$-best translation list\cite{farzi2015swarm,farzi2015improving} to improve translation quality, are also noteworthy.
+For an overview of the methods used for Persian-English translation, see \cite{mohaghegh2012english,mansouri2012state}.
+
+However, in local research in Iran on machine translation, neural networks have not yet been used. Deep neural networks in machine translation are still at an early stage, and even in terms of translation quality, they do not yet provide an improvement over phrase-based or hierarchical statistical models. The important advantage of methods that use deep neural networks for translation is the elimination of the need for human effort in designing the features required for translation. On the other hand, these models make it possible to translate unseen phrases (this capability arises implicitly from the useful properties of word vectors and the combination of these vectors.) In addition, one of the goals of the present thesis proposal is to eliminate the need to design reordering models specific to the languages for which translation systems are trained. In fact, the proposed model has the capacity to learn a reordering model for different languages.
+
+\clearpage
+\newpage
+
+\subsection{Word Vector Representations}
+If we regard words as symbols of meaning—as was effectively the case before Bengio's work on neural-network-based language models—each word is represented by a very large vector in which only one element is 1 and the rest are 0. In this type of representation, each word is a basis vector of its embedding space, and each dimension corresponds to one of the words in the vocabulary of the language in question. In such a situation, not only are these vectors very large, but they are also all orthogonal to one another, and therefore one cannot infer the similarity between two words or whether two words belong to the same semantic field from these vectors. In addition, the subspace of words in their embedding space is an extremely sparse subspace.
+
+However, if each word is represented according to the aspects of meaning it contains, then instead of a very large vector, a smaller vector will be available; since the number of concepts and semantic aspects is much smaller than the number of words. But determining such a representation manually is practically impossible.
+
+Recently, and as a by-product of work on neural-network-based language models\cite{bengio2003neural}, word vector representations were obtained based on their co-occurrence with other words. Of course, the idea of this work goes back many years to the rise of interest in cognitive science\cite{hinton1986distributed}, but the operational realization of the above ideas did not become possible until the early twentieth century.
+
+After the initial results, further work was done on this topic, the most important of which were the works of Mikolov, Socher, and Dhillon\cite{mikolov2012statistical,pennington2014glove,dhillon2015eigenwords}. In all these cases, the word co-occurrence matrix is either directly or implicitly factorized, and the vectors corresponding to word representations are constructed. In all these cases, it has been shown that the resulting vectors in some sense contain semantic properties. For example, the distance between the vectors corresponding to singular and plural nouns is approximately the same. Likewise, the distance between the vectors for "man" and "woman" is close to that between "boy" and "girl." The existence of such semantic relations, especially given that they are derived from word co-occurrence, is promising evidence that combinations of the vectors corresponding to words themselves yield meaningful points in the resulting semantic space.
+
+\begin{figure}[!ht]
+\center
+\includegraphics[width=\textwidth]{img/word-rep-diff.png}
+\caption{Distances between words indicate relations (adapted from the \code{glove} website)}
+\end{figure}
+
+Among the three major works presented, in Mikolov's work a neural-network-based language model is trained and the factorization of the co-occurrence matrix happens implicitly. In Socher's work, the co-occurrence matrix is computed and used directly, and in Dhillon's work, a \lr{CCA} analysis is performed between the co-occurrence-based word representation and their symbolic representation, and the vectors obtained in the intermediate space are used as word vector representations.
+
+\begin{figure}[!ht]
+\center
+\includegraphics[width=\textwidth]{img/word-rep-knn.png}
+\caption{Word neighborhoods indicate semantic proximity (adapted from the \code{glove} website)}
+\end{figure}
+
+\subsection{\abbrshort{lstm} and \abbrshort{gru} Units}
+Today, in most deep models that use \abbr{rnn} for various tasks, \abbrshort{lstm} units or their variants such as \lr{GRU} are standard components of the architecture. These types of units were fundamentally designed to solve the training problem of \abbrpl{rnn}. In fact, they were designed to address the problem that ordinary \abbrpl{rnn} face when dealing with sequences that have long-range structural dependencies. Their defining characteristic is the ability to store information for a long time. Nevertheless, it has been shown in practice that when dealing with relationships at varying distances in sentences for machine translation, these units still face difficulties\cite{sutskever2014sequence,pouget2014overcoming,cho2014properties}. It should be noted, however, that at the end of page two of the paper "Sequence to Sequence Learning with Neural Networks," the authors state that~
+
+\begin{quotation}
+Surprisingly, the \lr{LSTM} did not suffer from the difficulty on long sentences that other recent work\cite{pouget2014overcoming} reported. We were able to do well on long sentences because we reversed the source sentences in the training and test data, but not the target sentences. This made a large number of short term dependencies between the source and target sentences and greatly simplified the optimization problem (See Sections 2 and 3.3).
+\end{quotation}
+
+\begin{figure}[!ht]
+\center
+\subfigure[Standard \abbrtext{rnn} node] {
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,minimum size=0.5cm,thick,bus/.style={line width=3pt,rounded corners=1pt}]
+\node[rv] (x) at (2,2) {$X$};
+\node[rv] (y) at (4,8) {$Y$};
+\node[rectangle,minimum width=3cm,minimum height=4cm] (A) at ($(x)!0.5!(y)$) {};
+\coordinate (bus-in) at ([xshift=-0.5cm]$(A.north west)!0.4!(A.south west)$);
+\coordinate (bus-l2) at ([xshift=-0.5cm]$(A.north west)!0.6!(A.south west)$);
+\draw[bus,->] (bus-in) -- (bus-in -| x) -- (bus-l2 -| x) -- node [thick,fill=white] (tanh) {$\tanh$} (bus-l2 -| y) -- (y);
+\draw[bus,->] (x.north) -- (A.south -| x);
+\draw[bus] (A.south -| x) -- (bus-l2 -| x) -- (tanh.west);
+\draw[bus,->] (tanh.east) -- (bus-l2 -| y) -- (bus-in -| y) -- ([xshift=0.5cm]bus-in -| A.east);
+\node[draw=none,above] at (bus-in) {$h_{t-1}$};
+\node[draw=none,above] at ([xshift=0.5cm]bus-in -| A.east) {$h_t$};
+\node[draw=none,above] at ([xshift=-0.1cm]bus-l2 -| x.east) {
+\resizebox{0.5cm}{!}{
+$\scriptscriptstyle\left[\begin{array}{c}h_{t-1}\\X\end{array}\right]$
+}
+};
+\end{tikzpicture}
+}
+\subfigure[\lr{LSTM} node] {
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,minimum size=0.5cm,thick,bus/.style={line width=2pt,rounded corners=1pt},unit/.style={thick,fill=white,font=\tiny}]
+\node[rv] (x) at (2,2) {$X$};
+\node[rv] (y) at (6,8) {$Y$};
+\node[rectangle,minimum width=5cm,minimum height=4cm] (A) at ($(x)!0.5!(y)$) {};
+\coordinate (bus-in) at ([xshift=-0.5cm]$(A.north west)!0.25!(A.south west)$);
+\coordinate (bus-l2) at ([xshift=-0.5cm]$(A.north west)!0.75!(A.south west)$);
+\coordinate (bus-mid) at ($(bus-in)!0.7!(bus-l2)$);
+\coordinate (bus-qrt) at ($(bus-in)!0.5!(bus-mid)$);
+\coordinate (xy1) at (x.center);
+\coordinate (xy2) at ($(x)!0.2!(y)$);
+\coordinate (xy3) at ($(x)!0.4!(y)$);
+\coordinate (xy4) at ($(x)!0.6!(y)$);
+\coordinate (xy5) at ($(x)!0.8!(y)$);
+\coordinate (xy6) at (y.center);
+\node[draw=none,above] at (bus-in) {$c_{t-1}$};
+\node[draw=none,below] at (bus-l2) {$h_{t-1}$};
+\node[circle,unit] (t1) at (bus-in -| xy1) {$\times$};
+\node[circle,unit] (p1) at (bus-in -| xy3) {$+$};
+\node[circle,unit] (t2) at (bus-qrt -| xy3) {$\times$};
+\node[unit] (s1) at (bus-mid -| xy1) {$\sigma$};
+\node[unit] (s2) at (bus-mid -| xy2) {$\sigma$};
+\node[unit] (h1) at (bus-mid -| xy3) {$\tanh$};
+\node[unit] (s3) at (bus-mid -| xy4) {$\sigma$};
+\node[circle,unit] (t3) at (bus-mid -| xy5) {$\times$};
+\node[unit] (h2) at (bus-qrt -| xy5) {$\tanh$};
+\draw[bus] (A.south -| x) -- (bus-l2 -| xy1);
+\draw[bus] (bus-in) -- (t1.west);
+\draw[bus,->] (t1.east) -- (p1.west);
+\node[draw=none,above] at ([xshift=0.5cm]bus-in -| A.east) {$c_t$};
+\draw[bus,->] (p1.east) -- ([xshift=0.5cm]bus-in -| A.east);
+\draw[bus,->] (p1.east) -| (h2);
+\draw[bus,->] (t2) -- (p1);
+\draw[bus,->] (s1) -- (t1);
+\draw[bus] (bus-l2) -| (s3);
+\draw[bus] (bus-l2) -| (h1);
+\draw[bus] (bus-l2) -| (s2);
+\draw[bus] (bus-l2) -| (s1);
+\draw[bus,->] (s2) |- (t2);
+\draw[bus,->] (h1) -- (t2);
+\draw[bus,->] (h2) -- (t3);
+\draw[bus,->] (s3) -- (t3);
+\draw[bus,->] (t3) -- (bus-l2 -| t3) -- ([xshift=0.5cm]bus-l2 -| A.east);
+\node[draw=none,below] at ([xshift=0.5cm]bus-l2 -| A.east) {$h_t$};
+\draw[line width=3pt,color=white] ([yshift=-0.5cm]bus-in -| y) -- ([yshift=0.5cm]bus-in -| y);
+\draw[bus,->] (t3) -- (bus-l2 -| t3) -- (bus-l2 -| xy6) -- (y);
+\draw[bus,->] (x) -- (A.south -| x);
+\node[draw=none,below] at ([xshift=-0.1cm]bus-l2 -| x.east) {
+\resizebox{0.5cm}{!}{
+$\scriptscriptstyle\left[\begin{array}{c}h_{t-1}\\X\end{array}\right]$
+}
+};
+\end{tikzpicture}
+}
+\caption{Standard \abbrtext{rnn} node versus \lr{LSTM} (reconstructed from \cite{colah2014nnmanifold})}
+\label{fig:rnn_vs_lstm}
+\end{figure}
+
+Figure \ref{fig:rnn_vs_lstm} shows the graphical structures of the two types of nodes used in \abbrpl{rnn}—namely the simple node and the \lr{LSTM} node. In this figure \ttikz{\node[anchor=base,draw,thick,fill=white,font=\tiny](h1){$\tanh$}} represents a \emph{hyperbolic tangent unit}—that is, $\tanh(Wx+b)$ where $x$ is the input, $W$ is the weight parameter, and $b$ is the bias parameter of the unit. Similarly, \ttikz{\node[anchor=base,draw,thick,fill=white,font=\tiny](h1){$\sigma$}} represents a sigmoid unit with all of its parameters—namely the weight matrix $W$ and the corresponding bias $b$. The multiplication and addition nodes defined in the figure operate element-wise.
+
+As is also evident from the figure, in a simple node the input and the output value of the layer at the previous time step are concatenated and, after passing through a nonlinear function, produce the output at the current time step:
+
+\begin{equation}
+h(t)=\tanh\left([W_h,W_x]\left[\begin{array}{l}
+h_{t-1}\\
+x_t
+\end{array}\right]+b\right)
+\end{equation}
+
+In this formula, $[W_h,W_x]=W$ is the weight matrix of the hyperbolic tangent unit. For consistency with the literature of \abbrpl{ann}, it is presented in a decomposed form as the hidden-layer weight matrix and the input weight matrix.
+
+However, in a node of type \abbrshort{lstm}, a much more complex structure can be observed. In this type of node, several gates are introduced to enable the node to retain different components of its state over long time intervals. We begin by presenting the formulas used to compute the output of this type of node:
+\begin{equation}\label{eqn:lstm_formulas}
+\begin{aligned}
+&f_t=\text{\lr{sigmoid}}(W_f\left[\begin{array}{l}
+h_{t-1}\\
+x_t
+\end{array}\right]+b_f)\\
+&i_t=\text{\lr{sigmoid}}(W_i\left[\begin{array}{l}
+h_{t-1}\\
+x_t
+\end{array}\right]+b_i)\\
+&\tilde{c}_t=\tanh(W_c\left[\begin{array}{l}
+h_{t-1}\\
+x_t
+\end{array}\right]+b_c)\\
+&c_t=f_t\odot c_{t-1}+i_t\odot \tilde{c}_t\\
+&o_t=\text{\lr{sigmoid}}(W_o\left[\begin{array}{l}
+h_{t-1}\\
+x_t
+\end{array}\right]+b_o)\\
+&h_t=o_t\odot\tanh(c_t)
+\end{aligned}
+\end{equation}
+
+where \symb{odot} denotes the Hadamard product—element‑wise multiplication.
+
+In equations \ref{eqn:lstm_formulas}, three gate values can be observed. The value $f_t$ controls how much the previous state of the node contributes to determining the new state ($c_t$). The gate $i_t$ determines the extent to which the state is influenced by the input and the previous time step’s output. Finally, $o_t$ controls the opening and closing of the output gate. By learning appropriate values for the matrices $W_f$, $W_i$, and $W_o$, \lr{LSTM} nodes are trained to determine when it is necessary to preserve their current state and avoid modifying it based on new inputs. In other words, these nodes can learn which parts of the information should be retained for future use.
+
+The role of the $f_t$ gate is to provide the capability of forgetting. When this gate blocks the contribution of the previous state, the entire previous state is effectively forgotten. The $i_t$ gate enables the node to perform what is known as “error trapping.” When $i_t$ becomes zero, the current state value is no longer influenced by the input. The final gate, $o_t$, allows the node to preserve its current state without modifying the rest of the network structure.
+
+One of the issues that may arise during the training of these nodes is incorrect learning behavior. This occurs when a node, after observing misleading samples, enters a state where it preserves its current state for a long period of time. In such situations, a considerable amount of time may be required during training before that node becomes useful again. To address the problem of “misused” nodes—as discussed in the original paper introducing these units—at least two solutions have been proposed by the model’s authors. One solution is to use a progressive network construction method, and the other is to start with a negative bias for the gates. This negative bias causes the nodes to gradually become active in reducing the error, an effect that occurs more explicitly in the former method.
+
+\lr{GRU} nodes are also similar to \lr{LSTM} nodes, with the difference that they contain fewer gates than \lr{LSTM}. Consequently, they have significantly fewer parameters, which makes them easier to train. Figure \ref{fig:gru} shows the overall structure of this type of node.
+
+\begin{figure}[!ht]
+\center
+\includegraphics[width=\textwidth]{img/LSTM3-var-GRU.png}
+\caption{Structure of a \lr{GRU} node (adapted from \cite{colah2014nnmanifold})}
+\label{fig:gru}
+\end{figure}
+
+In Figure \ref{fig:gru}, the symbols used in the formulas differ from those used in the previous figure (this image is taken directly from the original reference and has not been reconstructed). In the relations shown in this figure, $.$ denotes the standard matrix–vector multiplication and $[.,.]$ denotes vector concatenation. The symbol $*$ represents element‑wise multiplication.
+
+As can also be seen in the figure, in this type of node the output of the node is also its state. There are two gates in this node. One gate determines the extent to which the previous time step’s output participates in generating the candidate output for the current time step. The other gate controls the interpolation between this computed candidate and the previous output in order to produce the current output.
+
+\subsection{Training Sequence-to-Sequence Mappings with Neural Networks}
+
+In the paper \cite{sutskever2014sequence}, the authors propose a model based on \abbr{rnn} that can accept sequences of varying lengths as input and produce other sequences as output. The application on which this model is evaluated is machine translation.
+
+The main idea of the paper is to use an \abbr{rnn} to map the input sequence into a fixed-length \abbr{dvr}, and then use this fixed-length \abbr{dvr} together with another \abbr{rnn} to generate the output.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,node distance=7mm,minimum size=5mm,thick]
+\foreach \w [count=\i,evaluate=\i as \p using int(\i-1)] in {\lr{This},\lr{is},\lr{truely},\lr{hopeful},\rl{<ا.ج.>}}
+{
+	\ifnum\i=1\relax
+	\node[rv] (h\i) {$S_\i$};
+	\else
+	\node[rv] (h\i) [right=of h\p] {$S_\i$};
+	\draw[->] (h\p) -- (h\i);
+	\fi
+	\node[draw=none] (v\i) [below=of h\i] {\w};
+	\draw[->] (v\i) -- (h\i);
+}
+\foreach \w [count=\i,evaluate=\i as \p using int(5+\i-1),evaluate=\i as \f using int(5+\i-2)] in {\rl{این},\rl{واقعاً},\rl{امیدوارکننده},\rl{است},\rl{<ا.ج.>}}
+{
+	\ifnum\i=1\relax
+	\else
+	\node[rv] (h\p) [right=of h\f] {$S_\p$};
+	\draw[->] (h\f) -- (h\p);
+	\fi
+	\node[draw=none] (o\i) [above=of h\p] {\w};
+	\draw[->] (h\p) -- (o\i);
+}
+\end{tikzpicture}
+\caption{Generating a \abbr{dvr} from the input and producing the output based on it (reconstructed from the original paper)}
+\label{fig:seq2seq_schema}
+\end{figure}
+
+To examine the details of this approach, we begin with the conditional probability distribution of the output:
+
+\begin{equation}\label{eqn:seq2seq_base_cond}
+p(y_1^N\mid x_1^M)=\prod p(y_i\mid y_1^{i-1},x_1^M)
+\end{equation}
+
+where $x_i$ denotes the input sequence and $y_i$ denotes the output sequence.
+
+However, if $v$ is a sufficient statistic for the sequence $x_1^M$, equation \ref{eqn:seq2seq_base_cond} can be written more compactly as:
+
+\begin{equation}\label{eqn:seq2seq_suff_cond}
+p(y_1^N\mid x_1^M)=\prod p(y_i\mid y_1^{i-1},v(x_1^M))
+\end{equation}
+
+Therefore, if a sufficient statistic for the input sequence can be found that is computable using available tools and datasets—and \emph{at the same time produces a fixed-length vector as its output}—we can model the conditional model \ref{eqn:seq2seq_base_cond} more easily. This assumption constitutes the main foundation of the work in this paper. It is further assumed that the form of this sufficient statistic is a deep \abbr{rnn} that uses nodes of type \abbrshort{lstm}.
+
+For the method to be practical, another assumption is also made: that a sufficient statistic $u$ can be found for the sequence $y_1^i$ in the same framework. This implies that
+
+\begin{equation}\label{eqn:seq2seq_suff_cond2}
+p(y_1^N\mid x_1^M)=\prod p(y_i\mid u(y_1^{i-1}),v(x_1^M))
+\end{equation}
+
+If the above assumptions hold, the conditional probability distribution of the current output word can be modeled using a neural network that receives the values of the two sufficient statistics as input. For example, in this paper a \lr{SoftMax} layer is used as the final layer of the overall neural model for this purpose.
+
+Thus, the model as a whole consists of two \abbr{rnn}s and a \lr{SoftMax} output layer. The first \abbr{rnn} processes the sequence $x_1^M$ and produces the sufficient statistic corresponding to the input sequence, namely $v$. The second \abbr{rnn}, sequentially at each step, produces the sufficient statistic for the output sequence up to the previous step ($y_1^{i-1}$), namely $u$. Finally, the conditional probability of the most recent element of the sequence is computed:
+\begin{equation}\label{eqn:seq2seq_overall}
+\begin{aligned}
+&v(x_1^1)=\LSTM_x\left(x_1,0\right),\ v(x_1^i)=\LSTM_x\left(x_i,v(x_1^{i-1})\right)\\
+&u(y_1^1)=\LSTM_y\left(y_1,0\right),\ u(y_1^i)=\LSTM_y\left(y_i,u(y_1^{i-1})\right)\\
+&s_i=W_s\left[\begin{array}{l}
+v(x_1^M)\\
+u(y_1^{i-1})
+\end{array}\right]\\
+&p(y_i=k\mid u(y_1^{i-1}),v(x_1^M))=\frac{e^{s_{i,k}}}{e^{s_i^T\mathbf{1}}}
+\end{aligned}
+\end{equation}
+
+In equation \ref{eqn:seq2seq_overall}, in the term $e^{s_i^T\mathbf{1}}$, the symbol $\mathbf{1}$ denotes a vector whose elements are all equal to 1, and $\LSTM$ denotes a \emph{deep} \lr{LSTM} network.
+
+Having obtained the conditional probability distribution of the output elements, the output sequence can be generated using beam search. According to the authors, when the beam width is chosen as 2, the beam search results are nearly optimal, and even a beam width of 1 yields acceptable outputs.
+
+A crucial point emphasized by the authors is that reversing the order of the input sequence—the input sentence—significantly improves translation quality. Without reversing the input sequence before processing, the results were reportedly unacceptable. The likely reason is that reversing the sequence reduces long‑range dependencies between the input and the output. When the input sequence is reversed, the representation produced at the end of the \abbr{rnn} processing places stronger emphasis on the words at the beginning of the original sentence, which is desirable since these words are expected to influence the early parts of the output sentence. By this reasoning, during training the model will encounter and learn long‑distance dependencies.
+
+One of the weaknesses of the approach proposed in this paper is the exponential drop in translation quality as sentence length increases. As previously mentioned, although \abbrshort{lstm}s are designed to retain long‑term dependencies, this approach still struggles when translating long sentences. This is likely due to the presence of multiple dependency types—short‑, medium‑, and long‑range—within natural language sentences.
+
+Another limitation lies in extracting a \abbr{dvr} from an input sentence of arbitrary length. If this is interpreted as compression, it becomes clear that compressing the information of long sentences into a fixed‑length \abbr{dvr} inevitably leads to information loss. Furthermore, in order for the system to achieve reasonable translation performance, the dimension of the \abbr{dvr}—and therefore the number of model parameters—must be chosen very large. A vector of size 8,000 is roughly equivalent to concatenating the embeddings of about 40 words.
+
+Another concern is that reversing the sentence to expose long‑range dependencies effectively modifies the structure of the mapping function. Although this is not inherently problematic, it restricts the applicability of the proposed network to this specific task and makes it unsuitable for other applications.
+
+\subsection{Neural Machine Translation with Joint Alignment and Translation}
+One of the important research efforts that applies deep neural networks to machine translation is the work by Bahdanau et al.\cite{bahdanau2015neural}. The objective of this study is to build a neural network that simultaneously performs translation and word alignment. Unlike traditional machine translation systems\cite{koehn2003statistical}, which consist of separate components that are independently trained and optimized, the neural translation system trains a single unified network to translate the input sentence into the output sentence.
+
+Most earlier neural translation models fall within the family of \abbr{encdec} networks\cite{sutskever2014sequence,cho2014properties}. In these models, an \abbr{enc} network encodes the input sentence and transforms it into a fixed‑length \abbr{dvr}. A \abbr{dec} network then generates the translated output using this encoded vector. The entire network—including both the \abbr{enc} and the \abbr{dec}—is jointly trained for a given language pair so that the network weights and the encoded vector are optimized to maximize the probability of producing the correct translation.
+
+One potential issue with this approach is that it forces the \abbr{ann} to compress all translation‑relevant information into a fixed‑length \abbr{dvr}. As a result, the network may struggle to translate sentences longer than those present in the training corpus. Cho et al.\cite{cho2014properties} showed that as sentence length increases, the performance of the \abbr{encdec} translation system deteriorates sharply.
+
+To address this problem, the current paper proposes a new perspective: a neural network model that jointly learns alignment and translation. The key idea is that each time the network generates a new output word, it computes how important each input word is for predicting that particular output word. The model then uses these importance weights, the input word vectors, and previously generated output words to predict the new output word.
+
+The distinguishing feature of this method is that it eliminates the need to encode the entire input sentence into a single fixed‑length vector. Instead, the input sentence is first decoded into a sequence of vectors. Then, for generating each output word, an adaptive subset of these vectors is selected, allowing the model to perform better on longer sentences.
+
+The proposed method extends the \abbrpl{rnn} encoder–decoder architecture introduced by Cho et al.\cite{cho2014properties}. In the \abbr{encdec} framework, an encoder transforms the sequence of input vectors
+$X=(x_1,\ldots,x_{T_x})$
+into a vector $c$. One of the common approaches for this task is using \abbrpl{rnn}. In the method of Cho et al., two components exist: a component that produces a \abbr{dvr} emphasizing the input elements,
+$h_t=f(x_t,h_{t-1})$,
+and another that aggregates the entire sentence into a \abbr{dvr},
+$c=q(h_1^{T_x})$,
+where $h_t\in\mathbb{R}^n$ is the network output at time $t$, and $c$ is the final network output. Both $f$ and $q$ are nonlinear functions. Sutskever\cite{sutskever2014sequence} used a \abbrshort{lstm} network as $f$ and defined
+$q(h_1^{T_x}) = h_{T_x}$.
+
+The \abbr{dec} network is trained to predict the next word $y_t$ given the vector $c$ and all previously generated outputs $y_1^{t-1}$. That is, the \abbr{dec} models the probability distribution over the translation output space $Y$ as:
+
+\begin{equation}\label{eqn:nmt_base}
+p(Y)=\prod_{t=1}^Tp(y_t \mid y_1^{t-1},c)
+\end{equation}
+
+where $Y=(y_1,\ldots,y_{T_y})$.
+
+Using \abbrpl{rnn}, the probability of each word is modeled as:
+\begin{equation}
+p(y_t \mid y_1^{t-1},c)=g(y_{t-1},s_t,c)
+\end{equation}
+where $g$ is a nonlinear multilayer function that computes the probability of $y_t$. The vector $s_t$ is the hidden state of the \abbr{rnn} at time $t$.
+
+Having established the base model, we now explain the method proposed in this study. This method employs a novel architecture consisting of a bidirectional \abbr{rnn}\cite{schuster1997bidirectional} and a \abbr{dec} network to simulate the process of searching for and selecting relevant words when generating new translated words.
+
+In this new architecture, the probability of generating each word—previously defined by equation \ref{eqn:nmt_base}—is redefined as:
+
+\begin{equation}
+p(y_i \mid y_1^{i-1},X)=g(y_{i-1},s_i,c_i)
+\end{equation}
+
+where $s_i$ is the hidden state of the \abbr{rnn} at time $i$, computed as:
+\begin{equation}
+s_i=f(s_{i-1},y_{i-1},c_i)
+\end{equation}
+
+As seen by comparing this formulation with equation \ref{eqn:nmt_base}, in this approach the probability of generating each word is no longer conditioned on a single vector $c$; instead, each word has its own conditioning vector $c_i$.
+
+The vector $c_i$ is computed from the sequence
+$(h_1,\ldots,h_{T_x})$.
+Each $h_i$ encodes information about the entire input sentence, with special emphasis on the words around the $i$‑th position.
+
+To obtain these $h_i$ values, two \abbr{rnn}s are used: a forward network $\overrightarrow{f}$ that reads the sentence from start to finish, producing forward hidden states
+$(\overrightarrow{h_1},\ldots,\overrightarrow{h_{T_x}})$,
+and a backward network that reads the sentence from end to beginning, producing backward hidden states
+$(\overleftarrow{h_1},\ldots,\overleftarrow{h_{T_x}})$.
+Each $h_i$ is formed by concatenating the forward state
+$\overrightarrow{h_i}$
+and the backward state
+$\overleftarrow{h_i}$:
+
+\[
+h_i=\left[\begin{array}{l}
+\overrightarrow{h_i}\\
+\overleftarrow{h_i}
+\end{array}\right]
+\]
+
+Figure \ref{fig:nmt_overview} illustrates how the $h_i$ values are obtained. Because \abbrpl{rnn} tend to assign more importance to recent inputs, each $h_i$ naturally places more emphasis on words around position $i$.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,minimum size=0.5cm,thick,bus/.style={line width=3pt,rounded corners=1pt}]
+\foreach \i [evaluate=\i as \p using int(\i-1)] in {1,...,4} {
+\ifnum\i=1
+\node[rectangle] (hf\i) {$\overrightarrow{h_\i}$};
+\else
+\node[rectangle] (hf\i) [right=of hf\p] {$\overrightarrow{h_\i}$};
+\fi 
+\node[rectangle] (hb\i) [below=of hf\i] {$\overleftarrow{h_\i}$};
+\node[densely dotted, fit=(hf\i) (hb\i)] (h\i) {};
+\ifnum\i=1
+\else
+\draw[->] (hf\p) -- (hf\i);
+\draw[->] (hb\i) -- (hb\p);
+\fi 
+}
+\draw[->] (hf4) -- ([xshift=0.5cm]hf4.east);
+\draw[->] ([xshift=0.5cm]hb4.east) -- (hb4);
+
+\node[rectangle] (hft) [right=of hf4,xshift=0.5cm] {$\overrightarrow{h_T}$};
+\node[rectangle] (hbt) [below=of hft] {$\overleftarrow{h_T}$};
+\node[densely dotted, fit=(hft) (hbt)] (ht) {};
+
+\draw[->] ([xshift=-0.5cm]hft.west) -- (hft);
+\draw[->] (hbt) -- ([xshift=-0.5cm]hbt.west);
+
+\node[rv] (p) at ([yshift=2cm]$(hf1.north)!0.5!(hft.north)$) {$+$};
+\foreach \i/\I in {1/1,2/2,3/3,4/4,t/T} {
+\draw[->] (h\i.north) -- node [draw=none,sloped,above] {$\alpha_{t,\I}$} (p);
+}
+
+\node[draw=none,above=of p,xshift=-2.8cm] (lld) {$\ldots$};
+\node[rectangle,minimum width=1cm,right=of lld] (stm1) {$s_{t-1}$};
+\node[rectangle,minimum width=1cm,right=of stm1] (st) {$s_t$};
+\node[draw=none,right=of st] (rld) {$\ldots$};
+
+\draw[->] ([xshift=-0.5cm]stm1.west) -- (stm1);
+\draw[->] (stm1) -- (st);
+\draw[->] (st.east) -- ([xshift=0.5cm]st.east);
+\draw[->,bend left] (p) edge (st);
+
+\node[rectangle,above=of stm1,minimum width=1cm] (ytm1) {$y_{t-1}$};
+\node[rectangle,above=of st,minimum width=1cm] (yt) {$y_t$};
+\draw[dotted,->] (stm1) -- (ytm1);
+\draw[dotted,->] (st) -- (yt);
+\end{tikzpicture}
+\caption{Overview of neural translation (reconstructed from the original paper)}
+\label{fig:nmt_overview}
+\end{figure}
+
+Thus, each $c_i$ can be obtained as a weighted sum of the $h_i$ values:
+\begin{equation}
+c_i=\sum_{j=1}^{T_x}\alpha_{ij}h_j
+\end{equation}
+
+The weight $\alpha_{ij}$ for each $h_j$ is computed as:
+\begin{equation}
+\alpha_{ij}=\frac{exp(e_{ij})}{\sum_{k=1}^{T_x}exp(e_{ik})}
+\end{equation}
+
+where
+\begin{equation}
+e_{ij}=a(s_{i-1},h_j)
+\end{equation}
+
+The function $a$ is the alignment model that computes a score representing how well the $i$‑th output word aligns with the $j$‑th input word. This score depends on the previous decoder hidden state $s_{i-1}$ and the encoder output $h_j$. The alignment model $a$ is implemented as a multilayer perceptron and is trained jointly with all other components of the system. Unlike previous approaches, alignment is not treated as a latent variable here; rather, the alignment model is explicitly trained using backpropagation.
+
+In other words, the probability $\alpha_{ij}$ (or the corresponding energy term $e_{ij}$) reflects the importance of $h_j$—given the previous hidden state $s_{i-1}$—in generating the output word $y_i$. Thus, this method simulates an attention mechanism within the decoder, enabling it to focus on those parts of the input sentence that matter most. Instead of compressing the entire sentence into a fixed‑length vector, the model learns to identify the relevant parts and uses them to compute a separate $c_i$ for each output word. With this new approach, information becomes distributed across the sequence of $h_i$ vectors, from which the decoder extracts relevant information at each timestep via attention.
+
+Among neural machine translation methods, this approach and its extensions to handle unknown words have achieved state‑of‑the‑art results. In fact, Luong et al.\cite{luong2015addressing} claim their method even surpasses the 2014 \lr{WMT} competition winner. However, a significant drawback of this method is the large number of parameters required (384 million parameters). This is because, to obtain a representation of the entire sentence with emphasis on a particular word—which is crucial for modeling word dependencies—two \abbr{rnn}s are used, effectively doubling the number of parameters required to extract such word‑dependent sentence representations. Furthermore, using two \abbr{rnn}s only ensures that each representation contains information about both preceding and succeeding words, but to fully handle all dependency types present in a sentence, one must increase the number of hidden units and the \abbr{dvr} size, further increasing parameter count.
+
+Additionally, similar to Sutskever et al.\cite{sutskever2014sequence} discussed earlier, the mapping function and model here are designed specifically for machine translation. They may not generalize well to other tasks such as multimedia description or automatic image captioning—both of which are important applications in information retrieval.
+
+Developing a method that takes into account the structure of the input sequence by allowing the model to look directly at the sequence—without imposing a predefined structure—may provide a solution to the issues described. This is the focus of the proposed dissertation.
+
+\subsection{Neural Turing Machine}
+
+This paper attempts to enhance the capabilities of a neural network by adding a memory unit. This extension allows models to learn simple algorithms such as copying or sorting by observing a set of input–output examples. Although the experiments and results are preliminary, the presence of an external memory alongside the neural network suggests that in the future, such memory could be used to extract translation pairs. Instead of relying on heuristic methods or alignment‑based models such as \lr{IBM}, translation pairs could be implicitly extracted and stored in memory during end‑to‑end translation training, similar to the partial effect observed in Bahdanau’s model.
+
+The memory unit is integrated into a neural‑network‑based controller by introducing “blurry” read and write operations\lrfootnote{\lr{Blurry}}. These operations are designed to be differentiable with respect to the parameters so that the entire model can be trained using gradient‑based methods.
+
+Let the memory be represented by a matrix $M$. At each timestep, the memory has a particular state, denoted by $M_t$. To read from memory, a weight vector $w$ is provided, and the output of the read operation is defined as the weighted sum of the columns of the memory matrix:
+\begin{equation}\label{eqn:ntm_base_read}
+r_t=M_tw_t
+\end{equation}
+
+It suffices for the input weight vector to have all elements equal to zero except for one element whose value is one. In that case, the matrix multiplication above becomes equivalent to reading the column of the memory matrix corresponding to the non–zero element of the weight vector. For the defined operation to approximate such a read operation, the weight vector must be sparse, with its non‑zero values concentrated around a single element.
+
+Writing to memory can be divided into two parts. The first stage of writing corresponds to erasing memory. Similar to the read operation, this operation is defined in matrix form based on a weight vector:
+
+\begin{equation}\label{eqn:ntm_base_erase}
+M_t=M_{t-1}\odot \left((1-w_t)e_t^T\right)
+\end{equation}
+
+where $e_t$ is the vector that we intend to remove from memory.
+
+The second stage corresponds to adding information to memory, which is defined similarly to formulas \ref{eqn:ntm_base_read} and \ref{eqn:ntm_base_erase}:
+
+\begin{equation}\label{eqn:ntm_base_add}
+M_t=M_{t-1}+w_ta_t^T
+\end{equation}
+
+where $a_t$ is the vector that we wish to write into memory.
+
+All of the above operations require a weight vector, which effectively defines the memory addressing mechanism. In this work, two addressing mechanisms are considered, each of which is useful in different situations. The first mechanism is location‑based addressing, similar to the addressing scheme used in the Turing machine. For this purpose, periodic convolution is employed. Specifically, the weights produced in the previous step are convolved with a vector $s$, where $s$ represents the desired address. If $s$ is a delta vector, this operation simply shifts the elements of the weight vector according to $s$. Such a shift corresponds to moving the pointer a few steps forward or backward. Therefore, if $s$ is a delta vector (i.e., a vector with a single element equal to 1 and the rest equal to zero), this operation becomes equivalent to addressing relative to the current focus location:
+
+\begin{equation}\label{eqn:ntm_base_loc_add}
+w_t=w_{t-1}*s_t
+\end{equation}
+
+where \symb{star} denotes circular convolution between two vectors.
+
+The second addressing mechanism is content‑based addressing. In this approach, a key vector $k$ is received from the input, and the weight vector is formed based on the similarity between the memory locations (the rows of matrix $M$) and this key. In this method, memory locations that are more similar to the key receive higher attention and are therefore more likely to be read from or written to.
+
+\begin{equation}\label{eqn:ntm_base_content_add}
+\begin{aligned}
+&\delta_t=M_t^Tk_t\odot \diag(M_t^TM_t)^{-1}\\
+&\tilde{\delta}_t=\frac{\beta_t}{\|k_t\|}\delta_t\\
+&w_t=\frac{exp(\tilde{\delta_t})}{exp(\tilde{\delta_t})\mathbf{1}}
+\end{aligned}
+\end{equation}
+
+In the above equations, \symb{odot} denotes the Hadamard (element‑wise) product. The parameter $\beta$ determines the sensitivity of the addressing mechanism to the similarity between the memory locations and the key vector.
+
+The expression in equation \ref{eqn:ntm_base_content_add} is written in this form to highlight its vectorized differentiable structure. In the original article, however, the expressions are presented in a simpler form based on individual elements of the weight vector:
+
+\begin{equation}
+\begin{aligned}
+&K[u,v]=\frac{u^Tv}{\|u\|\|v\|}\\
+&w_t(i)=\frac{exp(\beta_tK[k_t,M_t(i)])}{\sum_jexp(\beta_tK[k_t,M_t(j)])}
+\end{aligned}
+\end{equation}
+
+To allow the controller to select a combination of location‑based and content‑based addressing, a gating mechanism is introduced:
+
+\begin{equation}\label{eqn:ntm_base_gate_add}
+w_t=g_tw^c_t+(1-g_t)w^l_t
+\end{equation}
+
+where $w^c_t$ is the weight obtained through content‑based addressing, $w^l_t$ is the weight obtained through location‑based addressing, and $g$ is a parameter between zero and one that determines the contribution of each addressing method.
+
+Finally, in order for the read and write operations to resemble those of a Turing machine, the weight vector must be driven closer to a delta vector. For this purpose, a sharpening mechanism is introduced to prevent excessive spreading of attention around a memory location:
+
+\begin{equation}\label{eqn:ntm_base_sharp}
+\begin{aligned}
+&\tilde{w}_t=\left(w^r_t\right)^{\bullet\gamma_t}\\
+&w_t=\frac{\tilde{w}_t}{\tilde{w}_t^T\mathbf{1}}
+\end{aligned}
+\end{equation}
+
+In equation \ref{eqn:ntm_base_sharp}, $\left(w^r_t\right)^{\bullet\gamma_t}$ denotes element‑wise exponentiation of the vector $w^r_t$. The vector $w^r_t$ represents the raw weight obtained from equation \ref{eqn:ntm_base_gate_add}.
+
+In this framework, the quantities $M_t$ and $w_t$—representing the memory state and the weight vector at time $t$—constitute the system state. In order for the system to perform addressing, reading, and writing operations, the controller must provide the values $s_t$, $k_t$, $g_t$, $\beta_t$, and $\gamma_t$.
+
+To complete the model, the controller itself must be defined. Since memory is explicitly modeled in this architecture, both a multilayer perceptron and \abbrpl{rnn} can serve as controllers. Because \abbrpl{rnn} inherently possess internal memory, they allow operations requiring access to multiple memory locations to be performed in a single step even when only one set of read/write parameters (i.e., a single \lr{Head}) is available. As the authors describe it, if the controller is compared to a \lr{CPU} and the external memory to \lr{RAM}, the internal memory of the \abbrpl{rnn} corresponds to the \lr{CPU} registers.
+
+This method, along with related approaches such as Memory Networks\cite{weston2014memory}, has opened a new perspective for neural network architectures—methods that incorporate explicit memory while preserving effective trainability.
+
+However, for translation tasks, as discussed earlier, it is necessary to restrict the possible permutations supported by the model. In the general case—without imposing constraints on possible rearrangements—the translation problem cannot be effectively solved. The approach that has been used so far to impose structural constraints is to incorporate such constraints directly into the model.
+
+The Neural Turing Machine can learn simple operations such as sorting an array or copying sequences. However, discovering relationships between elements of a sequence requires specialized units designed for this purpose, which are not present in the Neural Turing Machine. For example, this architecture cannot learn phrase‑reordering rules during sentence translation. Likewise, given an image, it cannot generate a caption by attending to image patches in an arbitrary order—a process analogous to phrase reordering in translation.
+
+Therefore, in order to use such approaches for machine translation, a mechanism is required to restrict possible rearrangements. One possible solution is the approach proposed in this dissertation—namely, extracting structure based on the definition of adaptive neighborhoods. By structure extraction we mean constructing a relational graph among the words of the input sentence (or, more generally, among elements of the input sequence in other sequence‑to‑sequence applications).
+
+\subsection{Graph Signal Processing}
+
+At the end of this chapter, since tools from the research area of graph signal processing are used both for extracting structure from the input sentence and for modifying the memory model of \abbr{rnn}, we briefly review those aspects of this emerging field that are relevant to the proposed dissertation.
+
+One of the most fundamental concepts in classical signal processing is convolution. Systems typically studied in classical signal processing are linear time‑invariant systems. To determine the output of such a system for a given input, it suffices to convolve the input signal with the system’s impulse response. In discrete systems—especially when dealing with periodic signals—this convolution operation can be represented as a matrix multiplication: multiplying the signal vector by a matrix constructed from the impulse response. Such matrices are known as circulant matrices\lrfootnote{\lr{Circulant}}.
+
+An interesting property of circulant matrices is that their eigenvectors—regardless of the specific impulse response used to generate them—are the columns of the \lr{DFT} matrix. This means that when dealing with a linear time‑invariant system, its effect can be characterized by the eigenvalues of its impulse‑response matrix. In classical signal processing this corresponds to frequency‑domain analysis. In other words, frequency‑domain analysis examines how strongly each eigenvector of the impulse‑response matrix (i.e., each column of the \lr{DFT} matrix) contributes to the system response.
+
+However, discrete signals can also be defined in another way. Instead of defining the signal domain over $\mathbb{N}$, we may define it over the nodes of a graph. In that case, the signal is defined on the graph itself. For example, suppose a graph $G$ is defined as $(\mathcal{V},M)$, where $\mathcal{V}$ is the set of graph nodes and $M$ is the adjacency matrix. If we define a function $x:\mathcal{V}\rightarrow \mathbb{R}$, this function represents a signal on the graph. Such a signal can be represented by a vector $x\in \mathbb{R}^n$, where $n=|\mathcal{V}|$ is the number of nodes in the graph. Extending this concept to signals whose range is $\mathbb{R}^m$ is straightforward. In that case, the function $y:\mathcal{V}\rightarrow \mathbb{R}^m$ can be represented by a matrix $Y\in \mathbb{R}^{m\times n}$.
+
+To generalize filtering operations from classical signal processing to graph signal processing, a similar perspective is used. For a general graph whose Laplacian matrix is not circulant, the frequency domain of the signal is defined as the space spanned by the eigenvectors of the Laplacian matrix. Therefore, to apply a filter to a signal defined on a graph, we first project the signal vector into the eigenvector space by multiplying it by the inverse of the eigenvector matrix. Then the elements of the resulting vector—which represent the signal in the frequency domain—are multiplied by the filter weights. Finally, the filtered signal is transformed back to the original signal domain by multiplying the result by the eigenvector matrix. This process can be described step by step as follows:
+
+\begin{equation}
+L=A-D,\quad D=\diag(A^T)\mathbf{1}
+\end{equation}
+
+First, the Laplacian matrix is constructed. To do this, we compute the degree matrix $D$ from the adjacency matrix by summing the weights of the edges connected to each node. This operation is equivalent to multiplying the adjacency matrix by a vector of ones. The Laplacian matrix is then obtained by subtracting $D$ from the adjacency matrix.
+
+Next, the Laplacian matrix is decomposed into eigenvectors and eigenvalues:
+
+\begin{equation}
+L=\Phi \Gamma \Phi^{-1}
+\end{equation}
+
+where $\Phi$ is the matrix of eigenvectors and $\Gamma$ is the diagonal matrix containing the eigenvalues of $L$.
+
+Any signal defined on the graph can then be transformed into the frequency domain by multiplying its representative vector by the inverse of the eigenvector matrix:
+
+\begin{equation}
+\tilde{x}=\Phi^{-1}x
+\end{equation}
+
+A filter can then be applied to the frequency‑domain representation of the signal. This is done by performing a Hadamard (element‑wise) product between the filter vector and $\tilde{x}$. Finally, to transform the filtered signal back to the original signal space, the eigenvector matrix is applied:
+
+\begin{equation}
+\hat{x}=\Phi\left(f\odot \tilde{x}\right)
+\end{equation}
+
+An important consideration here is the notion of low and high frequencies. In classical signal processing, the eigenvectors of circulant matrices—the columns of the \lr{DFT} matrix—clearly correspond to different frequency components. Each column corresponds to samples of complex exponential functions over time, making the ordering of frequencies obvious.
+
+For general graphs, however, this interpretation is less straightforward. More importantly, the classical notion of low and high frequencies does not directly apply. Instead, we must consider the underlying reason for defining low and high frequencies in classical signal processing.
+
+In linear time‑invariant systems, the output is typically a weighted sum of signal values in the neighborhood of each point. This operation tends to concentrate the signal energy toward lower frequencies in the classical sense. In practice, low‑pass filtering often corresponds to computing a weighted average of signal values in the neighborhood of each element.
+
+A similar principle holds in graph signal processing. For denoising and signal enhancement, each signal value should be replaced by a weighted average of the values of its neighboring nodes. The weights used in this averaging should be proportional to the weights of the corresponding graph edges.
+
+From this perspective, low frequencies in a general graph correspond to components associated with eigenvectors whose eigenvalues are \emph{larger}. Since eigenvalues are typically ordered from largest to smallest in eigenvalue decompositions, emphasizing the initial elements of the frequency‑domain representation corresponds to emphasizing low‑frequency components—similar to classical signal processing—while suppressing the remaining components.
+
+Figure \ref{fig:filter_compare} illustrates the change in weights during averaging for two cases: classical filtering and graph filtering. As shown in the figure, in classical filtering the weighting criterion is the index distance between signal elements, which can be represented as a circular graph. In contrast, in general graph filtering the weights are determined according to the neighborhood relationships extracted from the underlying structure of the problem.
+
+Various other operations defined in classical signal processing have also been extended to signals defined on graphs. As mentioned earlier in the historical overview, even concepts such as multiresolution analysis have been generalized to this setting. However, for the purposes of the proposed dissertation, the most important application of graph signal processing is enabling the learning model to capture long‑range dependencies. This is achieved through weighted averaging operations whose weights reflect the dependency structure within the data. For this reason, the most relevant tool from this research area for the proposed model is low‑pass filtering, and we therefore omit discussion of other graph signal processing techniques.

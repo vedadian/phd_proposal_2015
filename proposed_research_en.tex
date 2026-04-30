@@ -1,0 +1,554 @@
+As discussed in Sections \ref{sec:intro} and \ref{sec:lit_rev}, using \abbr{sel-att} appears to be a more appropriate approach for addressing the problem of machine translation. The main motivation behind this view is the existing evidence regarding how humans approach the translation task. In this setting, different parts of the input sentence correspond to specific parts of the output, and they do not form particular relationships with the remaining parts of the output. If this correspondence—which seems to be inferable directly from the input and output sentences—can be extracted automatically, translation can be performed more effectively. This means that in many cases, by observing the input sequence, one can detect the segments that should be mapped separately to the output, and then perform translation with less computational overhead.
+
+In this dissertation proposal, the goal is to automatically extract the structure of the input sentence and use it to jointly model long-range and short-range dependencies within a single model; a model that can perform well when exposed to new sequences with previously unseen structures. Leveraging the structure of the input sequence allows the nonlinear transformation components—which are effectively integrated into the model to enable the separation of tangled manifolds in the data \cite{colah2014nnmanifold}—to operate independently of the spatial or temporal distances between related elements in the input sequence. In the remainder of this chapter, we first present the initial idea and the development of a new model inspired by \abbrpl{rnn}. Next, the proposed method for extracting the adjacency matrix of the graph that describes the structure of the input sequence will be introduced. Then, two parametric models are proposed that utilize the structure of the sentence to learn a sufficient statistic for the input sequence.
+
+The initial idea for the present dissertation proposal arose from examining the general functionality of \abbrpl{rnn}. In an \abbr{rnn}, unlike an \abbr{ffn}, the hidden-state values from the previous time step, alongside the input values to the layer, contribute to generating the layer’s output.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,minimum size=1cm,thick]
+\node[rv] (h) {$H$};
+\node[rv] (xi) [below=of h] {$X_i$};
+\draw[->] (xi) -- (h);
+\draw[->] (h) -- ([yshift=1cm]h.north);
+\draw[->] (h) edge [loop left] (h);
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (h\n) [right=of h] {$H_\n$};
+\else
+\node[rv] (h\n) [right=of h\p] {$H_\n$};
+\draw[->] (h\p) -- (h\n);
+\fi
+\node[rv] (x\n) [below=of h\n] {$X_\n$};
+\draw[->] (x\n) -- (h\n);
+\draw[->] (h\n) -- ([yshift=1cm]h\n.north);
+}
+\node[draw=none,right=of h4,font=\Large] {\ldots};
+\draw[->] (h4) -- ([xshift=1cm]h4.east);
+\node[draw=none] at ($(h)!0.5!(h1)$) {=};
+\end{tikzpicture}
+\caption{\abbrtext{rnn} and its unrolled representation in time}
+\label{fig:rnn_unrolled}
+\end{figure}
+
+As illustrated in Figure \ref{fig:rnn_unrolled}, each input at time step $n$ only influences the hidden-state value at that same time step. Conversely, the hidden-state values influence the next hidden-state values in the same manner. That is, the second hidden layer at time $n$ depends only on the first hidden layer at time $n$ and the second hidden layer at time $n-1$. This causes the effects of an element from distant time steps to vanish over time. This is precisely the issue that memory units such as \lr{LSTM} and their variants help to alleviate. However, designing a model that retains the properties of an input-sequence element for sufficiently long durations forces each node in such models to become very large. If the structure of the input sequence is available, then during the processing of each element, one can incorporate the values of other dependent elements—regardless of whether they are temporally near or far—into the computation of the output.
+
+Just as in signal processing on graphs—where the domain is the set of graph nodes rather than $\mathbb{N}$—we can also redefine the notion of sequence indexing here. Instead of letting the higher-layer values depend solely on the current input time step, they can receive a weighted combination of input values. These weights are then determined by the edge weights of the graph.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style={circle,minimum size=1cm,thick},every node/.append style={transform shape}]
+...
+\end{tikzpicture}
+\caption{The concept of leveraging the connectivity graph in an \abbrtext{rnn}}
+\label{fig:rnn_graph}
+\end{figure}
+
+This approach can significantly enhance the modeling of long-distance dependencies within the sequence. Naturally, there is no restriction against using \abbrshort{lstm} or \lr{GRU} units within this structure. Effective methods for recovering\lrfootnote{\lr{Recovery}} the graph structure from the input sequence may enable the discovery of connections that standard memory-based \abbr{rnn} architectures would miss. This can reduce the overall computational cost while also improving generalization when mapping previously unseen sequences. Comparing Figures \ref{fig:rnn_graph} and \ref{fig:rnn_unrolled} shows that, under this view, the notion of “recurrence’’ in \abbrpl{rnn} is essentially redefined to exploit the existing structure of the input sequence.
+
+The challenge of discovering the graph structure from a sequence is currently an active research area in signal processing and, as noted in Section \ref{sec:lit_rev}, new work is rapidly emerging \cite{shuman2013emerging}. Notably, even with current methods and the simplest graph-recovery techniques, graph-based signal processing already demonstrates strong advantages over classical signal processing. For example, using a low-pass filter for image denoising—an older technique that typically blurs edges and severely reduces image quality—produces more acceptable results when applied as a graph filter. In the output of graph-based low-pass filters for images, edges are largely preserved while noisy regions on uniform backgrounds are improved. Thus, although challenging and widely studied, graph recovery is far from being an obstacle to graph-based signal processing.
+
+\subsection{Graph Estimation from a Sequence}
+
+To utilize the structure of the input sentence, we must extract this structure effectively using only the words of the input sequence. One method for estimating the dependency graph of sequence elements is to use a distance metric defined over the space of sequence elements. Given the wide availability of methods for assigning distributed representations to symbolic elements, having such a distance metric is not a major barrier. However, discovering representations suitable for determining dependencies between sequence elements presents a promising research direction.
+
+Thus, in its simplest form, we can build a graph $G$ from the sequence $x_1^N$ (where the $x_i$ are vector representations of the words) by first taking the nodes of the graph to correspond to the sequence elements. This yields a set $\mathcal{V}$ indexing the input sequence, so that sequence elements are denoted by $x_v,\ v \in \mathcal{V}$. We then construct the adjacency matrix of graph $G$. To do so, we use the inner products of the sequence-element vectors.
+\begin{equation}
+\begin{aligned}
+&X=[x_1,x_2,\ldots,x_N]\\
+&A=X^TX=[a_{ij}],\ a_{ij}=x_i^T x_j
+\end{aligned}
+\end{equation}
+In the above, the $x_i$ are vectors, but the $a_{ij}$ are scalar elements of the matrix obtained from their inner products. The larger the inner product between two sequence elements, the higher the weight on the edge between their corresponding nodes. A distance metric may also be used directly:
+\begin{equation}
+A=[a_{ij}],\ a_{ij}=\frac{1}{1+\|x_i-x_j\|}
+\end{equation}
+
+Even these simple graphs convey valuable information about the structure of the sequence. Knowing which areas of the sequence exhibit lower variation helps us, for example, preserve high-variation segments—useful in image processing. In machine translation, when word-embedding vectors are well learned, vectors corresponding to words that frequently co-occur tend to be closer, increasing the probability that they form a phrase.
+
+Edges in a graph represent neighborhoods of its nodes. In most graph-based tasks, pairs of nodes connected by an edge are neighbors in the usual sense. Examples include city connections in a transportation network or molecular graphs in chemistry. Thus, defining a notion of neighborhood for sequence elements implicitly defines a graph structure for that sequence. The most natural way to define such neighborhoods for sequences whose elements belong to a Hilbert space is via a distance metric in that space. Similarly, for sequences whose elements belong to an inner-product space, the inner product can be used to define neighborhoods.
+
+Another method for estimating graph structure from a sequence is the $k$-nearest-neighbors method. In this method, while constructing the adjacency matrix, nonzero weights are assigned only to the $k$ nearest elements in the sequence. This yields a sparse adjacency matrix, greatly reducing computational cost.
+
+Other methods are described in \cite[Chapter~4]{grady2010discrete} and more recent papers, but they either do not strongly relate to the sequence-to-sequence mapping problem or resemble the methods already discussed—distance metrics and $k$-nearest-neighbor graph construction. For this reason, we do not review them here.
+
+However, treating distributed representations as fixed may hinder the primary goal of sequence-to-sequence mapping. Although it is possible to update representations during joint system training, giving the graph-estimation mechanism the flexibility to adapt to the representations of sequence elements improves model capability. For this reason, we may hold the sequence-element representations fixed but replace the similarity metric with an adaptive distance metric:
+\begin{equation}\label{eqn:adjmat_ada_dot}
+\begin{aligned}
+&X=[x_1,x_2,\ldots,x_N]\\
+&A=X^T M X=[a_{ij}],\ a_{ij}=x_i^T M x_j
+\end{aligned}
+\end{equation}
+
+\begin{figure}[!ht]
+\center
+\subfigure {
+\begin{tikzpicture}
+\node[draw,ellipse] (w0) at (0.0:3.5cm) {\rl{Saudi Arabia}};
+\node[draw,ellipse] (w1) at (45.0:2cm) {\rl{wants}};
+\node[draw,ellipse] (w2) at (90.0:2cm) {\rl{on}};
+\node[draw,ellipse] (w3) at (135.0:2cm) {\rl{crisis}};
+\node[draw,ellipse] (w4) at (180.0:3cm) {\rl{Syria}};
+\node[draw,ellipse] (w5) at (225.0:2cm) {\rl{impact}};
+\node[draw,ellipse] (w6) at (270.0:2cm) {\rl{negative}};
+\node[draw,ellipse] (w7) at (315.0:2cm) {\rl{to impose}};
+\draw[line width=1pt] (w0) -- (w4);
+\draw[line width=1pt] (w1) -- (w7);
+\draw[line width=1pt] (w2) -- (w3);
+\draw[line width=1pt] (w2) -- (w5);
+\draw[line width=1pt] (w2) -- (w6);
+\draw[line width=1pt] (w2) -- (w7);
+\draw[line width=1pt] (w3) -- (w5);
+\draw[line width=2pt] (w5) -- (w6);
+\draw[line width=1pt] (w5) -- (w7);
+\end{tikzpicture}
+}
+\caption{Effect of the matrix $M$ on neighborhood relations}
+\end{figure}
+
+In Equation \ref{eqn:adjmat_ada_dot}, the matrix $M$ is a parameter that must be estimated during the training of the model. Because this formulation is differentiable with respect to $M$, it allows the use of gradient-based optimization methods to learn this parameter.
+
+If we apply the same idea to the estimation of structure using a distance metric, we obtain:
+\begin{equation}\label{eqn:adjmat_ada_dist}
+A=[a_{ij}],\ a_{ij}=\frac{1}{1+\|M^\frac{1}{2}(x_i-x_j)\|}
+\end{equation}
+
+In this formulation as well, differentiation with respect to the matrix $M$ is possible. Conceptually, this operation maps the distributed representation vectors into a new linear space and computes distances within that space. The transformation operator defining this space is determined during training so that it adapts to the statistical properties of the data.
+
+Finally, if we wish to obtain a sparse matrix similar to the $k$-nearest-neighbor approach, edges whose weights fall below a specified threshold can be removed. Furthermore, the weights of the remaining edges can be clipped if they exceed a certain value; for example, weights larger than 1 can be set equal to 1. These operations are equivalent to applying a nonlinear function to the matrix obtained from Equation \ref{eqn:adjmat_ada_dist}. For instance, a shifted sigmoid function may be applied so that small weights quickly move toward zero while large weights are mapped toward one. At the same time, care can be taken to ensure that the applied functions remain differentiable so that gradient-based optimization methods can still be used.
+
+\begin{figure}[!ht]
+\center
+\subfigure[Shifted sigmoid]{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[legend pos=north west]
+\addplot[domain=-0.5:1.5,ultra thick,samples=50] {1/(1+exp(-10*(x-0.5)))};
+\end{axis}
+\end{tikzpicture}
+}
+\subfigure[Combination of sigmoid and line]{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}
+\addplot[domain=-0.5:1.5,ultra thick,samples=50] {
+	(x<0.706345) * (1/(1+exp(-10*(x-0.5)))) +	
+	(x>=0.706345) * (0.180962+x)
+};
+\end{axis}
+\end{tikzpicture}
+}
+\caption{Sparsification of the adjacency matrix}
+\label{fig:adjmat_sat_nonlin}
+\end{figure}
+
+Finally, it should be noted that the structure extraction proposed here is unrelated to structure learning in \lr{PGM}s. In \lr{PGM}s where all variables influencing the model are known in advance and each has fixed and clearly defined dimensions, the problem of structure learning arises. Naturally, none of these conditions hold for sentences. Moreover, structure learning in \lr{PGM}s aims at learning a fixed structure, whose quality is evaluated—assuming identical structure across all input data—using the likelihood assigned to the dataset. In the case of sentences, however, no single structure governs all instances; therefore, there is a fundamental difference from this perspective as well.
+
+\subsection{Low-Pass Filtering of Graph Signals}
+
+To utilize the structure extracted from the input, we must incorporate the neighborhood relationships defined on the structural graph into the processing stage. It should also be clarified that the goal of processing the input in the present model is to obtain an intermediate representation of the words in the input sentence such that the representation of each word reflects not only the information contained in that word but also information related to all other words in the sentence that are connected to it. The purpose of this step is to account for the influence of relationships among the words of the input sentence during translation.
+
+Word representations at the input stage are obtained based on the distribution of meaning across the dimensions of the embedding vector. Each dimension of a word vector therefore reflects a certain aspect of the word’s semantic content, and each word corresponds to a point in the semantic space of the input. Although these semantic aspects are automatically learned and thus cannot easily be assigned human-interpretable labels, this property can still be exploited by viewing each dimension as a feature. In other words, combining these values allows the formation of new semantic aspects. Moreover, the distributional semantics underlying these representations is derived from co-occurrence statistics among words. Consequently, applying linear combinations to word vectors typically results in another meaningful point in the same semantic space. Experimental evidence supporting this observation includes phenomena such as the spatial proximity of vectors representing synonymous or morphologically related words.
+
+Therefore, to perform the desired processing over the words, we can use weighted combinations of the vectors corresponding to related words. That is, the vector representation of words whose translation should depend on other words in the same sentence can be linearly combined with the vectors of those related words. One way to implement this linear combination is by applying a low-pass filter to the signal defined on the graph extracted from the input sentence. In this manner, the filter performs the desired linear combination by averaging values according to the graph neighborhood structure.
+
+A natural question that may arise is why we use graph signal filtering instead of directly averaging over neighboring nodes using the edge weights of the graph. The first issue with direct averaging is that it only involves immediate neighbors in the computation of the intermediate representation, ignoring words that influence the translation indirectly through other words. The importance of this phenomenon can be illustrated by examining how distributed vector representations of words are extracted. Many semantically similar words do not appear directly in identical contexts within text corpora; instead, they often appear in similar contexts through co-occurrence with other words. For this reason, if we directly inspect raw co-occurrence vectors without dimensionality reduction or matrix factorization, meaningful semantic relationships are difficult to uncover. For example, verbs such as “to impose’’ and “to observe’’ may not appear alongside identical words, but their co-occurrence with words occupying similar positions—such as various nouns or adverbs appearing in similar contexts—brings their representations closer together.
+
+Another issue concerns the direct influence of edge weights on the averaging process. Direct averaging using the graph Laplacian corresponds to multiplying the Laplacian matrix by the input signal:
+\begin{equation}\label{eqn:graph_direct_smoothing}
+X_f=XL^T=XL^T=X\Phi^{-T}\Gamma\Phi^T
+\end{equation}
+
+This operation is very similar to applying a filter to a graph signal; however, an important difference is that the filter weights are determined by the graph itself. As a result, the behavior of sharp variations across neighborhoods is not well controlled: in some graphs such variations may be suppressed, while in others they may remain. In contrast, our objective is specifically to emphasize smooth variations while ignoring sharp changes across neighborhoods. The most direct way to achieve this objective is to apply a low-pass filter to the signal defined on the graph.
+
+\subsection{Proposed Deep Model}
+
+The primary goal of the present dissertation proposal is to address the challenge of modeling long-range dependencies alongside short- and medium-range relationships between words in sentences. As mentioned earlier, although \abbrshort{lstm}s are designed to capture long-range dependencies, they still struggle with extremely long dependencies when used without structural adaptation to the specific problem. One possible reason is the presence of different types of relationships within input sequences. Different sequences in the input domain may exhibit different types of relationships, while the number of \abbrshort{lstm} units is limited and each unit can learn only certain types of dependencies. Therefore, extracting the structure of the input sequence directly from the sequence itself appears to be an effective approach. In this case, both long-term and short-term relationships no longer pose difficulties for parameter estimation.
+
+One of the simplest ways to integrate graph signal processing with deep learning is to apply a pre-filter before the weighted combination of elements and the application of nonlinear activation functions.
+
+For this purpose, at each layer the graph structure over the corresponding sequence is first estimated:
+\begin{equation}
+\begin{aligned}
+&A=\text{\lr{EstimateAdjacency}}(x_1^N)\\
+&X=[x_1,x_2,\ldots,x_N],\ A=\text{\lr{sigmoid}}(X^TMX)\Leftarrow \text{for example}
+\end{aligned}
+\end{equation}
+
+If we consider the above example formulation for estimating the adjacency matrix, $M$ is a model parameter matrix whose value will be learned during training in order to improve the estimation of the adjacency matrix.
+
+Next, a simple low-pass filter is applied to the signal defined on the graph. To accomplish this, the eigenvectors of the corresponding Laplacian matrix are computed:
+\begin{equation}
+L=A-D,\ L=\Phi\Gamma\Phi^{-1}
+\end{equation}
+
+Here, $L$ denotes the Laplacian matrix, $A$ the adjacency matrix, $D$ the node degree matrix, while $\Phi$ and $\Gamma$ represent the matrices of eigenvectors and eigenvalues respectively.
+
+The input signal is then mapped into the eigenvector space, multiplied by the low-pass filter coefficients, and finally mapped back to the original vector space:
+\begin{equation}
+X=[x_1,x_2,\ldots,x_N],\ \tilde{X}=X\Phi^{-T},\ \hat{X}=\tilde{X}\diag(f),\ X_f=\hat{X}\Phi^T
+\end{equation}
+
+Here, $f$ is the filter vector and $X_f$ denotes the filtered signal.
+
+At this point we obtain a filtered signal whose values incorporate information from the entire sequence while emphasizing each individual element. Therefore, similar to a standard \abbr{rnn}, the values of the next layer can be computed by multiplying with a weight matrix and applying a nonlinear activation function. This aggregation of values from related elements enables the network, when producing the output for a specific input element, to consider all other elements that are related to it. In the next layer, the same process is repeated: first the structural matrix of that layer is computed and then the corresponding low-pass filtering operation is applied.
+
+Within this framework, the additional components can themselves be treated as hyperparameters, or preferably their values can be estimated during training. In either case, to allow filters of variable length, a parametric model must be assumed for the filter. For instance, the filter—denoted by $f$—may be modeled as an exponential decay with a break parameter ($\sigma$):
+\begin{equation}
+f=e^\frac{s}{\sigma},\ s=(1\le i \le N)
+\end{equation}
+
+In the above relations, $\sigma$ is a scalar controlling the curvature of the filter slope, and $s$ is a vector whose elements correspond to their indices ($[1,2,3,\ldots,N]$).
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style={circle,minimum size=1.25cm,thick},every node/.append style={transform shape}]
+\begin{scope}[yshift=7.5cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (h\n) {$H_\n$};
+\else
+\node[rv] (h\n) [right=of h\p] {$H_\n$};
+\fi
+}
+\draw[densely dotted,thick] (h1) edge [bend left] (h3);
+\draw[densely dotted,thick] (h1) edge [bend left] (h4);
+\draw[densely dotted,thick] (h2) edge [bend right] (h4);
+\draw[densely dotted,thick] (h3) edge (h4);
+\end{scope}
+
+\coordinate (hsb) at ([yshift=-0.2cm]h1.south);
+\coordinate (hst) at ([yshift=0.5cm]h1.north);
+\node[rectangle,fit=(hst)(h1)(h4)(hsb)] (geh) {};
+\node[draw=none,rotate=90,below] at (geh.east) {Graph Estimation};
+
+\node[trapezium,above=of geh,yshift=-0.5cm] (fh) {Graph Signal Filter};
+\foreach \n in {1,...,4} {
+	\draw[->] (h\n) -- (fh);
+	\draw[->] (fh) -- ([yshift=1cm]fh -| h\n.center);
+}
+
+\begin{scope}[yshift=5.5cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (hr\n) {$H_\n$};
+\else
+\node[rv] (hr\n) [right=of hr\p] {$H_\n$};
+\draw[->] (hr\p) -- (hr\n);
+\fi
+\draw[->] (hr\n) -- (h\n);
+}
+\end{scope}
+
+\begin{scope}[yshift=2cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (x\n) {$X_\n$};
+\else
+\node[rv] (x\n) [right=of x\p] {$X_\n$};
+\fi
+}
+\draw[densely dotted,thick] (x1) edge (x2);
+\draw[densely dotted,thick] (x1) edge [bend left] (x3);
+\draw[densely dotted,thick] (x2) edge [bend right] (x4);
+\end{scope}
+
+\begin{scope}
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (xr\n) {$X_\n$};
+\else
+\node[rv] (xr\n) [right=of xr\p] {$X_\n$};
+\fi
+\draw[->] (xr\n) -- (x\n);
+}
+\end{scope}
+
+\coordinate (xsb) at ([yshift=-0.2cm]x1.south);
+\coordinate (xst) at ([yshift=0.5cm]x1.north);
+\node[rectangle,fit=(xst)(x1)(x4)(xsb)] (gex) {};
+\node[draw=none,rotate=90,below] at (gex.east) {Graph Estimation};
+
+\node[trapezium,above=of gex,yshift=-0.5cm] (fx) {Graph Signal Filter};
+\foreach \n in {1,...,4} {
+	\draw[->] (x\n) -- (fx);
+	\draw[->] (fx) -- (hr\n);
+}
+
+\end{tikzpicture}
+\caption{First proposed model}
+\label{fig:proposed_model_1}
+\end{figure}
+
+However, a linear combination of vectors is not necessarily the best way to combine related elements. This form of combination requires a specific type of set of elements—one in which averaging the elements has a meaningful interpretation, and this interpretation is consistent with the function of translation. Although such properties exist to some extent in machine translation \cite{mikolov2013distributed}, relying on this property may reduce the performance quality of the model.
+
+To overcome this limitation, instead of using the graph filtering operation, one can employ the idea of graph signal processing and modify the recurrence operation in \abbr{rnn}. In a standard \abbr{rnn}, the information aggregated from the input up to the previous time step affects the output. However, this aggregated information is exactly the output of the layer at the previous time step. This means that at each step of computing the output, a summary of the input information—emphasizing the previous step—participates in determining the current output.
+
+First, consider the recurrence relation in an \abbr{rnn}:
+\begin{equation}\label{eqn:rnn_recur_simple}
+h(t)=\tanh\left(W_hh\left(t-1\right)+W_xx\left(t\right)+b\right)
+\end{equation}
+
+Particularly for small values of $t$, the relation can be written in a non-recursive form:
+\begin{equation}\label{eqn:rnn_recur_simple_expanded}
+h(2)=\tanh\left(W_h\tanh(W_xx(1)+b)+W_xx(2)+b\right)
+\end{equation}
+
+It should again be emphasized that the $x$ variables in the above relations are vector representations of words, and naturally the $h$ variables are also vector quantities.
+
+In equations \ref{eqn:rnn_recur_simple} and \ref{eqn:rnn_recur_simple_expanded}, it is clearly observed that the main objective of recurrence in an \abbr{rnn} is to use the sequence values at all previous time steps of the input to determine the output state at the current step. Now, if we consider this problem using graph signal filtering, we can extract a summary of the sequence information—from the values of all elements—through this method and determine the output at each time step based on this summary. In other words, instead of the term $W_h\tanh(W_xx(1)+b)$, we can write a relation based on filtering:
+
+\begin{equation}\label{eqn:rnn_deep_int}
+\begin{aligned}
+&X=[x_1,x_2,\ldots,x_N],\ Y=\tanh(W_fX+b_f\mathbf{1}^T)\\
+&\tilde{Y}=Y\Phi^T,\ \hat{Y}=\tilde{Y}\diag(f)\\
+&Y_f=\hat{Y}\Phi^{-T},\ H=\tanh(W_hY_f+W_xX+b\mathbf{1}^T)
+\end{aligned}
+\end{equation}
+
+In this relation, if we write the $h$ values in indexed form, we obtain:
+\begin{equation}\label{eqn:rnn_deep_int_out}
+H=[h(1),h(2),\ldots,h(N)],\ h(i)=\tanh(W_hy_f(i)+W_xx(i)+b)
+\end{equation}
+
+where $y_f$ is the result of applying a nonlinear filter to the input sequence—a filter that is expected to contain a summary of the sentence information such that the output state at each time step can be correctly determined based on it. The nonlinear filter mentioned above can be observed from equations \ref{eqn:rnn_deep_int}, but for greater clarity it can be written explicitly as follows:
+
+\begin{equation}\label{eqn:rnn_deep_int_filter}
+\begin{aligned}
+&y(i)=\tanh(W_fx(i)+b_f)\\ 
+&\tilde{y}(i)=y(j)\otimes\phi(j)\\ 
+&\hat{y}(i)=\tilde{y}(i)\odot f\\
+&y_f(i)=\hat{y}(j)\otimes\phi^\dag(j)
+\end{aligned}
+\end{equation}
+
+where $\otimes$ denotes element-wise circular convolution. (Note that $y(i)$ is the indexed notation of the matrix $Y$, i.e., $Y=[y(1),y(2),\ldots,y(M)]$.) Furthermore, $\phi(i)$ is the impulse response corresponding to the $i$‑th eigenvector of the graph Laplacian matrix, and $\phi^\dag(i)$ is the impulse response corresponding to the $i$‑th column of the inverse eigenvector matrix. In this representation, $y(i)$ is the result of applying a nonlinear space transformation to the input sequence, $\tilde{y}(i)$ represents $y(i)$ in the frequency domain, $\hat{y}(i)$ is the filtered signal in the frequency domain, and finally $y_f(i)$ is the final result of applying the nonlinear graph signal filter, which lies in the graph node domain.
+
+As can be seen by comparing equations \ref{eqn:rnn_deep_int_out} and \ref{eqn:rnn_deep_int_filter} with equation \ref{eqn:rnn_recur_simple_expanded}, in the new formulation the term $W_hy_f(1)$ replaces $W_h\tanh(W_xx(1))$. Figure \ref{fig:proposed_model_2} illustrates the second proposed model. This nonlinear transformation enables learning a form of manifold separation similar to that found in multilayer perceptron networks. The second model effectively allows the use of this capability to compute a distributed representation for a portion of the sequence. From a statistical perspective, both the first and second models provide methods for learning a sufficient statistic for the input and output sequences. Once again, we emphasize that using graph signal processing can facilitate modeling relationships with very long distances in the processing of the input sequence. The main reason is that the relationships between sequence elements are determined by discovering the graph structure governing the sequence, eliminating the need to design the model structure in a way that independently captures long-range dependencies regardless of the input sequence.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[node distance=0.5cm,nodes=draw,rv/.style={circle,thick},every node/.append style={transform shape},font=\tiny]
+\begin{scope}[xshift=-5cm,yshift=5.6cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (h\n) {$H_\n$};
+\else
+\node[rv] (h\n) [right=of h\p] {$H_\n$};
+\fi
+}
+\draw[densely dotted,thick] (h1) edge [bend left] (h3);
+\draw[densely dotted,thick] (h1) edge [bend left] (h4);
+\draw[densely dotted,thick] (h2) edge [bend right] (h4);
+\draw[densely dotted,thick] (h3) edge (h4);
+\end{scope}
+
+\coordinate (hsb) at ([yshift=-0.05cm]h1.south);
+\coordinate (hst) at ([yshift=0.1cm]h1.north);
+\node[rectangle,fit=(hst)(h1)(h4)(hsb)] (geh) {};
+\node[draw=none,rotate=90,below] at (geh.east) {Graph Estimation};
+
+\node[trapezium,above=of geh] (fh) {Nonlinear Graph Signal Filtering};
+
+\begin{scope}[yshift=4.1cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (hr\n) {$H_\n$};
+\else
+\node[rv] (hr\n) [right=of hr\p] {$H_\n$};
+\fi
+\draw[->] (hr\n) -- (h\n);
+}
+\end{scope}
+
+\node[trapezium,above=of geh] (fh) {Nonlinear Graph Signal Filtering};
+\foreach \n in {1,...,4} {
+	\draw[->] (h\n) -- (fh);
+	\draw[->] (fh) -- ([yshift=1cm]fh -| hr\n.center);
+	\draw[->] (hr\n) -- ([yshift=1cm]fh -| hr\n.center);
+}
+
+\begin{scope}[xshift=-5cm,yshift=2cm]
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (x\n) {$X_\n$};
+\else
+\node[rv] (x\n) [right=of x\p] {$X_\n$};
+\fi
+}
+\draw[densely dotted,thick] (x1) edge (x2);
+\draw[densely dotted,thick] (x1) edge [bend left] (x3);
+\draw[densely dotted,thick] (x2) edge [bend right] (x4);
+\end{scope}
+
+\begin{scope}
+\foreach \n [evaluate=\n as \p using int(\n-1)] in {1,...,4} {
+\ifnum\n=1
+\node[rv] (xr\n) {$X_\n$};
+\else
+\node[rv] (xr\n) [right=of xr\p] {$X_\n$};
+\fi
+\draw[->] (xr\n) -- (x\n);
+}
+\end{scope}
+
+\coordinate (xsb) at ([yshift=-0.05cm]x1.south);
+\coordinate (xst) at ([yshift=0.1cm]x1.north);
+\node[rectangle,fit=(xst)(x1)(x4)(xsb)] (gex) {};
+\node[draw=none,rotate=90,below] at (gex.east) {Graph Estimation};
+
+\node[trapezium,above=of gex] (fx) {Nonlinear Graph Signal Filtering};
+\foreach \n in {1,...,4} {
+	\draw[->] (x\n) -- (fx);
+	\draw[->] (fx) -- (hr\n);
+	\draw[->] (xr\n) -- (hr\n);
+}
+
+\end{tikzpicture}
+\caption{Second proposed model}
+\label{fig:proposed_model_2}
+\end{figure}
+
+All the discussions so far can address the problems related to the first part of the process—namely, extracting distributed representations that emphasize one word while considering all elements of the sequence. The second part of the task, which generates the output sequence from these derived representations, still remains open for improvement. To keep the research scope balanced, we skip this part and assume that the continuation follows an architecture similar to that introduced by Bahdanau et al.\cite{bahdanau2015neural}. However, it is worth noting that this stage can also benefit significantly from ideas derived from graph signal processing.
+
+Finally, it must be noted that during training, using proper regularization terms can contribute substantially to improving the model. In fact, for effective training of $M$, utilizing proper regularizers is essential, since $M$ must be optimized so that the final word neighborhoods are suitable for translation operations. One of such regularization terms is a penalty on the complexity of the graph estimated from the input sequence. Several methods have been proposed for this, among which using an $\ell_1$ soft penalty on the graph adjacency matrix is considered one of the best choices. We expect that the connections between elements in the input sequence are limited; hence penalizing the structural complexity is logical.
+
+\begin{equation}
+J(D)=\sum_{X,Y} \left[-\log p(Y\mid X)+\sum_i\|\vec(A_i)\|_1\right]
+\end{equation}
+
+In this expression, the term $-\sum_{X,Y}\log p(Y\mid X)$ is an approximation of the conditional entropy  
+$\mathbb{E}_{X,Y}\left[p(Y\mid X)\right]$,  
+and $\sum_i\|\vec(A_i)\|_1$ represents the regularization term related to the adjacency matrices computed for the input sequence $X$ and its intermediate representations inside the model. The term $p(Y\mid X)$ is where the proposed models lie; indeed, for each input word, the proposed models generate a \abbr{dvr} (distributed vector representation) that contains the summary of the entire sentence while emphasizing that particular word. Then, through an \abbr{mlp} followed by a \lr{SoftMax} activation, a weight for combining these intermediate representations is obtained. Finally, using the result of this \abbr{sel-att} (selective attention) process, the conditional probability is computed as follows:
+
+\begin{equation}
+\begin{aligned}
+&p(Y\mid X)=\prod p\left(Y_i\mid Y_1^{i-1}, X\right) \\
+&p\left(Y_i\mid Y_1^{i-1}, X\right)=p\left(Y_i\mid v(u_{i-1}, a(u_{i-1},w(X)))\right)\\
+&a(u_{i-1},w(X))=\text{\lr{SoftMax}}\left(\text{\lr{MLP}}\left(u_{i-1},w(X)\right)\right)\\
+&u_{i-1}=\LSTM(u_{i-2},Y_{i-1})\\
+&w(X)=\text{\lr{Model}}_i(X)
+\end{aligned}
+\end{equation}
+
+The above relations show that first, from the input sequence $X$, a new matrix representing the summarized information emphasizing specific elements is constructed. Then, the \abbr{sel-att} mechanism performs alignment using the transformed $X$ and the summarized output sequence up to the previous step. Finally, the function $v$, which is expected to form a sufficient statistic for the input sequence and the previous output sequence, is built, and the conditional probability—represented as another \abbr{dvr}—is obtained via an additional \lr{SoftMax} layer.
+
+\begin{figure}[!ht]
+\center
+\begin{tikzpicture}[nodes=draw,rv/.style=circle,minimum size=0.5cm,thick,bus/.style={line width=3pt,rounded corners=1pt}]
+\foreach \i [evaluate=\i as \p using int(\i-1)] in {1,...,4} {
+\ifnum\i=1
+\node[circle] (hf\i) {$h_\i$};
+\else
+\node[circle] (hf\i) [right=of hf\p] {$h_\i$};
+\fi 
+\node[circle] (hb\i) [yshift=-1cm,below=of hf\i] {$x_\i$};
+}
+
+\node[circle] (hft) [right=of hf4,xshift=0.5cm] {$h_T$};
+\node[circle] (hbt) [yshift=-1cm,below=of hft] {$x_T$};
+
+\node[yshift=1.5cm,rectangle,fit=(hf1) (hft)] (fltf) {Structure Estimation and Filtering};
+\node[yshift=1.5cm,rectangle,fit=(hb1) (hbt)] (fltb) {Structure Estimation and Filtering};
+
+\node[rv] (p) at ([yshift=3cm]$(hf1.north)!0.5!(hft.north)$) {$+$};
+\foreach \i/\I in {1/1,2/2,3/3,4/4,t/T} {
+\draw[->] ([yshift=1.65cm]hf\i.north) -- node [draw=none,sloped,above] {$\alpha_{t,\I}$} (p);
+}
+
+\foreach \i in {1,...,4,t} {
+\draw[->] (hb\i) -- (fltb);
+\draw[->] (fltb) -- (hf\i);
+\draw[->] (hf\i) -- (fltf);
+}
+
+\node[draw=none,above=of p,xshift=-2.8cm] (lld) {$\ldots$};
+\node[rectangle,minimum width=1cm,right=of lld] (stm1) {$s_{t-1}$};
+\node[rectangle,minimum width=1cm,right=of stm1] (st) {$s_t$};
+\node[draw=none,right=of st] (rld) {$\ldots$};
+
+\draw[->] ([xshift=-0.5cm]stm1.west) -- (stm1);
+\draw[->] (stm1) -- (st);
+\draw[->] (st.east) -- ([xshift=0.5cm]st.east);
+\draw[->,bend left] (p) edge (st);
+
+\node[rectangle,above=of stm1,minimum width=1cm] (ytm1) {$y_{t-1}$};
+\node[rectangle,above=of st,minimum width=1cm] (yt) {$y_t$};
+\draw[dotted,->] (stm1) -- (ytm1);
+\draw[dotted,->] (st) -- (yt);
+\end{tikzpicture}
+\caption{Overall architecture of the model with output generation}
+\label{fig:whole_model_overview}
+\end{figure}
+
+To provide an intuition of the model scale used, note that word vector representations currently range between 200 and 500 dimensions, and in the proposed models this dimension will likely be around 300 (subject to experimental validation). Moreover, based on similar cases—even though the employed architectures differ slightly—it is probable that four stacked layers of the proposed type will be used (again, to be finalized experimentally).
+
+\subsection{Evaluation and Dataset}
+Because translation evaluation is inherently a human process, the well-known metric for assessing the output quality of a machine translation system is \lr{BLEU}\cite{papineni2002bleu}, which empirically aligns well with human judgment. However, given the probabilistic nature of our model, where the conditional probability of translation is obtained, the optimization criterion employed will be conditional entropy. Therefore, both criteria—\lr{BLEU} and conditional entropy—will be considered for model evaluation: one represents translation quality from a human standpoint, and the other quantifies how well the model fits the data statistically.
+
+The dataset used for evaluation will be the publicly available resources from the \lr{WMT} Workshop competitions, organized annually by the Association for Computational Linguistics. In these contests, participants from various universities use their most recent translation models to achieve better translation quality. The evaluation criterion in these competitions is also \lr{BLEU}. Choosing this dataset allows the developed model to be compared directly to the latest achievements in machine translation, ensuring that results obtained from this dissertation represent a forward step for the field. This is particularly significant given that the proposed models are fundamentally new and have no precedent in related research areas.
+
+Since the proposed models are tested on the machine translation task, their suitability must be judged operationally—at the time of translation. The models merit approval if they perform adequately in translation. “Adequately” means that (1) the computational cost required to reach a given level of quality (in terms of \lr{BLEU} and conditional entropy) shows a significant reduction, (2) resource usage is substantially decreased, and (3) translation quality metrics exhibit clear improvement. These claims must further be validated through statistical analysis; i.e., the hypothesis of performance improvement must be statistically defensible.
+
+Lastly, as is standard in most deep learning approaches, the internal outputs of model components are not the main focus—the overall quality of results is far more important than the interpretability of intermediate activations. For example, in face recognition tasks, deep networks may progress from capturing edges to facial parts and then full faces across layers, but such interpretability is a secondary outcome observed after demonstrating the efficacy of deep architectures.
+
+Nevertheless, one can qualitatively assess the neighborhood alignment process by human inspection: that is, plotting the graph extracted from an input sentence and comparing it to the expected word connectivity. This visual assessment can be used early on for initial guidance and tuning of regularizers.
+
+Therefore, the most crucial evaluation criterion for validating the model’s significance is its translation performance—specifically, how much it reduces computational cost and resource consumption, and how much it improves translation quality metrics (\lr{BLEU} and conditional entropy).
+\subsection{Challenges and Theoretical Aspects}
+
+To make the proposed models practical, several key issues must be resolved. The first issue is solving the gradient equations of the objective function with respect to the parameters. Despite advances in symbolic differentiation methods—such as those implemented in \lr{theano}\cite{bergstra2010theano,bastien2012theano}—the derivative of functions such as the eigenvector matrix still requires specialized mathematical techniques\cite{nelson1976simplified,song1996simplified,vanderaa2007computation}, which are beyond the capabilities of such tools.
+
+Therefore, one of the main tasks during the research is the efficient computation of the derivative of the eigenvector matrix with respect to the original matrix. Existing methods typically focus on differentiation with respect to a limited number of parameters and rely on specific mathematical tricks. Moreover, this efficient computation must be performed as part of the gradient computation of the objective function with respect to the parameter of interest—namely the matrix $M$. Naturally, the structure of the problem and the relationships between this parameter and the main objective function can be exploited to significantly reduce the computational burden.
+
+The second issue, which is closely related to the first, concerns the overall training procedure of the model. Given the substantial modifications introduced into the deep network structure, this requires thorough investigation. In particular, the layers introduced in the previous section must be stacked within a deep architecture. A naive implementation—without careful consideration of inter-layer interactions and their effects on the governing equations—can easily render the model impractical due to excessive computational requirements. Furthermore, the model is intended for problems involving extremely large datasets. The sheer volume of data alone constitutes a major challenge; when combined with a computation-intensive model, this challenge is amplified.
+
+Thus, part of the work involves analytically solving the training and inference equations. Although a fully analytical solution from start to finish is not feasible, any degree of analytical simplification can substantially reduce computational cost and enhance practical applicability. Given the presence of computationally demanding components—such as eigenvalue computation—analytical treatment is essential for operational training.
+
+By “analytical solution,” we mean developing fast algorithms, with or without closed-form mathematical expressions. These algorithms must be theoretically sound: their convergence must be proven, and both upper and lower bounds on convergence rates must be established. They must be sufficiently efficient so that these bounds guarantee practical usability of the proposed model. The most critical components include computing the derivative of the objective function with respect to the neighborhood adaptation matrix $M$, computing eigenvectors, performing two-stage multiplications of these matrices with the input matrix, and evaluating the exponential function a very large number of times. These components must be considered jointly and computed in an indirect and optimized manner. Using the straightforward formulation of these relations would make training practically infeasible and significantly slow down inference as well. It should also be noted that the optimization problem is constrained by the requirement that $M$ be positive (semi-)definite. Semi-definite optimization remains computationally demanding even with modern methods.
+
+As a simple illustrative example, even computing basic functions such as sine and cosine can consume considerable runtime if rational polynomial approximations are not employed.
+
+The third issue is parallelizing the computational algorithms for training and inference. Given the large-scale data involved, parallelization is essential to obtain experimental results within a reasonable timeframe and to ensure operational feasibility. In addition, beyond parallelization, practical issues related to large-scale data processing at the implementation level—such as disk I/O, memory management, and data transfer between device memory and \lr{GPU}—constitute an important part of the research effort. It should be emphasized that the proposed model does not fully resemble any existing deep learning architecture; therefore, one cannot rely solely on existing tools without addressing these implementation challenges.
+
+Another issue concerns the statistical analysis of the computed outputs. To properly defend observed improvements in experiments, appropriate hypothesis tests must be designed. This requires accurately modeling the probabilistic space of the system outputs. Here, the “output” does not refer to the translated sentence itself, but rather to the evaluation scores computed for the system. As discussed in the evaluation section, both conditional entropy and \lr{BLEU} will be used as performance metrics. Since the system parameters can be viewed as random variables, the resulting metric values are also random variables. Only by employing appropriate methods for estimating expectations and comparing probabilistic quantities can valid hypothesis tests be conducted and the results defended rigorously.
+
+In summary, the main challenges are as follows:
+\begin{itemize}
+\item
+Computation and simplification of the gradient expressions with respect to the neighborhood adaptation parameter $M$.
+
+\item
+Design of fast and efficient algorithms— with or without closed-form mathematical expressions— for training and inference. Proving convergence and deriving upper and lower bounds on convergence rates are part of this task.
+
+\item
+Design of parallel algorithms to exploit the computational power of \lr{GPU}s.
+
+\item
+Addressing large-scale data challenges and performing algorithm-level optimizations.
+
+\item
+Conducting statistical analyses and hypothesis testing on the obtained results to rigorously validate the claimed improvements.
+\end{itemize}
+
+\subsection{Contributions}
+
+One major contribution of this research is the realization of a trainable deep model that incorporates the structure of its input—namely, the relational graph governing the input sentence (sequence)—during processing. The proposed models have no direct precedent in the machine translation literature or in other sequence-to-sequence tasks. Although inspired by \abbrpl{rnn}s, the differences between the proposed models and \abbrpl{rnn}s are more substantial than their similarities.
+
+By leveraging the emerging field of graph signal processing, the proposed models enable structure-aware processing. What is handled in \abbrpl{rnn}s based on positional order is handled in the proposed models based on graph neighborhood relationships. This means that spatial, temporal, or index-based distances pose no obstacle to generating high-quality outputs. Applying graph low-pass filters—which effectively average each element with its graph neighbors—produces intermediate word representations that incorporate sentence-level context. It should be emphasized that a simple weighted average based on graph weights does not achieve this objective. Just as applying a simple moving-average filter does not replicate a true low-pass filter in classical signal processing, directly averaging using edge weights incorporates both neighborhood structure and the strength of connections. Mathematically, this involves not only the eigenvector directions of the graph Laplacian but also their corresponding eigenvalues. This can be compared to classical signal filtering: standard filtering uses eigenvectors of rotational matrices for averaging, independent of edge weights—these eigenvectors form the \lr{FFT} basis. In contrast, performing averaging that also incorporates the eigenvalues of the corresponding graph Laplacian accounts for both structural paths and edge weights in the graph.
+
+The expected outcomes of the research and experiments—based on the innovations described in Section \ref{ssc:innov}—are as follows:
+\begin{itemize}
+\item
+\textbf{Separation of space transformation from structure extraction}
+
+The nonlinear space transformation is defined in a way that leverages the structure of the input sequence while remaining structurally independent of it. This allows the model to operate effectively across a wider variety of sequences. Since inputs in machine translation are sentences—and even moderately sized corpora exhibit diverse dependency structures—this separation is particularly important.
+
+\item
+\textbf{Adaptive extraction of input sequence structure from training data}
+
+By introducing the linear operator $M$ in computing neighborhood relationships and the adjacency matrix, the model can learn a notion of neighborhood that is better suited to the specific translation task and language pair. Previous observations have shown that even a simple linear transformation—such as a diagonal matrix—can significantly influence word neighborhood definitions. Therefore, it is expected that this adaptive mechanism will improve translation quality or at least reduce the required computational resources.
+
+\item
+\textbf{Reduction in the number of required parameters}
+
+Since the global sentence representation is obtained via the estimated adjacency matrix, there is no need to employ two \abbr{rnn}s with \abbrshort{lstm} memory units. Even if \abbrshort{lstm} units are used, fewer units will be required. This leads to achieving competitive performance with a smaller number of parameters.
+\end{itemize}

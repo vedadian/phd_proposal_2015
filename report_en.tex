@@ -1,0 +1,281 @@
+\documentclass[a4paper]{report}
+
+\usepackage{etoolbox}
+\usepackage[table]{xcolor}
+\usepackage{fullpage}
+\usepackage{hyperref}
+\usepackage{amsmath, amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{subfigure}
+\usepackage{booktabs}
+\usepackage{xepersian}
+
+\usetikzlibrary{3d}
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{fit}
+
+\pgfplotsset{compat=newest}
+
+\hypersetup{
+	pdftitle={Ph.D. Research Proposal},
+	pdfauthor={Behrooz Vedadian},
+	pdfkeywords={machine translation,deep learning},
+    colorlinks,
+    linkcolor={red!60!black},
+    citecolor={green!50!black},
+    urlcolor={blue!60!black}
+}
+
+\DefaultMathsDigits
+
+% Define math operators
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator{\LSTM}{LSTM}
+\DeclareMathOperator{\GRU}{GRU}
+\DeclareMathOperator{\Laplace}{\mathbin{\bigtriangleup}}
+\DeclareMathOperator{\diag}{diag}
+\let\vec=\relax
+\DeclareMathOperator{\vec}{vec}
+
+% Inline tikz pictures in Farsi are tricky
+\newcommand{\ttikz}[1]{\tikz[baseline=-0.5mm]{#1}}
+
+% Define commands for listing of symbols and abbreviations
+\newcount\symbcount
+\symbcount 0\relax
+\def\addsymb#1#2#3#4{
+	\csdef{symb\the\symbcount}{#1}
+	%\csdef{symb@#1}{\hyperref[symb:#1]{#2}}
+	%\csdef{symb@#1}{\hyperlink{symb:#1}{#2}}
+	\csdef{symb@#1}{#2}
+	\csdef{symb@#1@plain}{#2}
+	\csdef{symb@#1@text}{#3}
+	\csdef{symb@#1@desc}{#4}
+	\global\advance\symbcount 1\relax
+}
+\def\symbtext#1{\csname symb@#1@text\endcsname}
+\def\symbdesc#1{\csname symb@#1@desc\endcsname}
+\def\symbplain#1{\csname symb@#1@plain\endcsname}
+\def\symb#1{\csname symb@#1\endcsname}
+
+\def\listofsymbs{
+	\section*{List of Symbols}
+	\begingroup
+	\long\def\addto##1##2{\expandafter\def\expandafter##1\expandafter{##1##2}}
+	\def\ampersand{&}
+	\def\listofsymbscontents{}
+	\loccount\i
+	\i 0\relax
+	\loop\ifnum\i<\symbcount
+		\edef\symbtexti{\noexpand\symbtext{\csname symb\the\i \endcsname}}
+		\edef\symbdesci{\symbdesc{\csname symb\the\i \endcsname}}
+		\edef\symblabeli{symb:\csname symb\the\i \endcsname}
+		%\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \expandafter\noexpand\symbdesci \noexpand\label{\symblabeli}}
+		\edef\tablerow{\expandafter\noexpand\symbtexti \noexpand\ampersand \noexpand\hypertarget{\symblabeli}{\expandafter\noexpand\symbdesci}}
+		\expandafter\addto\expandafter\listofsymbscontents\expandafter{\tablerow \\}
+		\advance\i 1\relax
+	\repeat
+	\begin{tabular}{r l}
+	\listofsymbscontents
+	\end{tabular}
+	\endgroup
+}
+
+\newcount\abbrcount
+\abbrcount 0\relax
+\def\addabbr#1#2#3#4#5#6{
+	\csdef{abbr\the\abbrcount}{#1}
+	%\csdef{abbr@#1}{\hyperref[abbr:#1]{#2}}
+	%\csdef{abbr@#1}{\hyperlink{abbr:#1}{#2}}
+	\csdef{abbr@#1}{#2}
+	\csdef{abbr@#1@text}{#2}
+	%\csdef{abbrpl@#1}{\hyperref[abbr:#1]{#3}}
+	%\csdef{abbrpl@#1}{\hyperlink{abbr:#1}{#3}}
+	\csdef{abbrpl@#1}{#3}
+	\csdef{abbrpl@#1@text}{#3}
+	\csdef{abbr@#1@short}{\lr{#4}}
+	\csdef{abbr@#1@long}{\lr{#5}}
+	\csdef{abbr@#1@desc}{#6}
+	\global\advance\abbrcount 1\relax
+}
+\def\abbr#1{\csname abbr@#1\endcsname}
+\def\abbrpl#1{\csname abbrpl@#1\endcsname}
+\def\abbrshort#1{\csname abbr@#1@short\endcsname}
+\def\abbrlong#1{\csname abbr@#1@long\endcsname}
+\def\abbrtext#1{\csname abbr@#1@text\endcsname}
+\def\abbrpltext#1{\csname abbrpl@#1@text\endcsname}
+\def\abbrdesc#1{\csname abbr@#1@desc\endcsname}
+
+\def\listofabbrs{
+	\section*{List of Names and Abbreviations}
+	\begingroup
+	\long\def\addto##1##2{\expandafter\def\expandafter##1\expandafter{##1##2}}
+	\def\ampersand{&}
+	\def\listofabbrscontents{}
+	\loccount\i
+	\i 0\relax
+	\loop\ifnum\i<\abbrcount
+		\edef\abbrtexti{\noexpand\abbrtext{\csname abbr\the\i \endcsname}}
+		\edef\abbrdesci{\noexpand\abbrdesc{\csname abbr\the\i \endcsname}}
+		\edef\abbrlabeli{abbr:\csname abbr\the\i \endcsname}
+		%\edef\tablerow{\abbrtexti \noexpand\ampersand \abbrdesci \noexpand\label{\abbrlabeli}}
+		\edef\tablerow{\expandafter\noexpand\abbrtexti \noexpand\ampersand \noexpand\hypertarget{\abbrlabeli}{\expandafter\noexpand\abbrdesci}}
+		\expandafter\addto\expandafter\listofabbrscontents\expandafter{\tablerow \\}
+		\advance\i 1\relax
+	\repeat
+	\begin{tabular}{r l}
+	\listofabbrscontents
+	\end{tabular}
+	\endgroup
+}
+
+% Definition of symbols
+\input{symbols.tex}
+
+% Definitions of abbreviations
+\input{abbrs_names_en.tex}
+
+% Make some corrections to the BiDi package commands and environments
+\renewcommand\emph[1]{\textbf{#1}}
+\renewcommand\thesection{\arabic{section}}
+\renewcommand\thesubsection{\thesection$-$\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection$-$\arabic{subsubsection}}
+\renewcommand\thefigure{\thesection$-$\arabic{figure}}
+\renewcommand\theequation{\thesection$-$\arabic{equation}}
+\renewcommand\thetable{\thesection$-$\arabic{table}}
+\baselineskip=6mm
+\def\baselinestretch{1.5}
+\makeatletter
+\tikzset{>=stealth}
+\tikzoption{canvas is xmz plane at y}[]{%
+  \def\tikz@plane@origin{\pgfpointxyz{0}{#1}{0}}%
+  \def\tikz@plane@x{\pgfpointxyz{1}{#1}{0}}%
+  \def\tikz@plane@y{\pgfpointxyz{0}{#1}{-1}}%
+  \tikz@canvas@is@plane
+}
+\@addtoreset{equation}{section}
+\@addtoreset{figure}{section}
+\@addtoreset{table}{section}
+\renewenvironment{thebibliography}[1]
+     {\section{References}%
+      \@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}%
+      \@RTLfalse
+      \resetlatinfont
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \endlist}
+\makeatother
+
+\def\lrfootnote{\LTRfootnote}
+
+% Define other utilities
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+
+\begin{document}
+
+% This needs to be defined here to override the default labeling mechanism
+% requisit defined by Dr.Safabakhsh
+\makeatletter
+\def\@equation@title{equation}
+\let\@old@label@hook=\label@hook
+\def\label@hook{%
+\ifx\@currenvir\@equation@title\edef\@currentlabel{(\@currentlabel)}\fi%
+\@old@label@hook%
+}
+\makeatother
+
+\begin{latin}
+
+\begin{titlepage}
+\center
+\includegraphics[width=4cm]{img/aut.pdf}\\
+Amirkabir University of Technology\\
+Computer and IT Department
+\vskip1.5cm
+Ph.D. Thesis Proposal
+\vskip1cm
+\huge
+\textbf{Learning sequence to sequence mappings by incorporating embedded input structure for machine translation}
+\vskip4.25cm
+\large
+By:\\
+Behrooz Vedadian
+\vskip1cm
+Supervisors:\\
+Dr.Mohammad Rahmati\\
+Dr.Shahram Khadivi
+\end{titlepage}
+\clearpage
+\newpage
+
+\begin{titlepage}
+\includegraphics[width=15cm]{img/besmellah.jpg}
+\end{titlepage}
+\clearpage
+\newpage
+
+\section*{Abstract}
+\renewcommand{\thepage}{\texorpdfstring{\harfi{page}}{\arabic{page}}}
+\input{abstract_en.tex}
+
+\clearpage
+\newpage
+
+\tableofcontents
+
+\clearpage
+\newpage
+
+\clearpage
+\newpage
+
+\section{Introduction}\label{sec:intro}
+\renewcommand{\thepage}{\texorpdfstring{\arabic{page}}{\arabic{page}}}
+\setcounter{page}{1}
+\input{introduction_en.tex}
+\clearpage
+\newpage
+
+\section{Literature Review}\label{sec:lit_rev}
+\input{literature_review_en.tex}
+\clearpage
+\newpage
+
+\section{Proposal}\label{sec:proposal}
+\input{proposed_research_en.tex}
+\clearpage
+\newpage
+
+\section{Timeline}\label{sec:timeline}
+\input{timeline_en.tex}
+
+\clearpage
+\newpage
+
+%\bibliographystyle{plain-year-rev}
+%\bibliographystyle{plain}
+%\bibliographystyle{unsrt}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+\end{latin}
+
+\clearpage
+\newpage
+
+\end{document}
